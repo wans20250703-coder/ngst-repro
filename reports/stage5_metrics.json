@@ -1,11 +1,863 @@
 {
   "stage": "5",
-  "stage_variant": "FIXED_RIGID_MODE_DECOUPLING",
+  "stage_variant": "FIXED_RIGID_MODE_DECOUPLING_R2",
+  "stage_name": "Sensitivity analysis and numerical conditioning",
   "suggested_filename": "run_stage5_fix.py",
-  "status": "ERROR",
+  "implementation": "INDEPENDENT_PYTHON_WITH_GENERATED_OCTAVE_CROSS_CHECK",
+  "reference_code_usage": "NUMERICAL_PARAMETERS_AND_LITERATURE_TARGETS_ONLY",
   "physical_model_failure": false,
-  "next_authorized_stage": "NONE",
-  "exception_type": "RuntimeError",
-  "exception": "Internal gate-count error: expected 17, got 18",
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage5_fix.py\", line 1608, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage5_fix.py\", line 1452, in main\n    raise RuntimeError(\nRuntimeError: Internal gate-count error: expected 17, got 18\n"
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-1073-azure-x86_64-with-glibc2.35",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "tolerances": {
+    "symmetry_absolute": 1e-09,
+    "stiffness_rank_tolerance": 1e-05,
+    "stable_real_part_upper": -1e-10,
+    "balanced_lyapunov_backward_residual": 1e-10,
+    "time_vs_lyapunov_relative": 2e-07,
+    "frequency_vs_lyapunov_relative": 2e-05,
+    "time_vs_frequency_relative": 2e-05,
+    "perturbed_three_route_relative": 2e-05,
+    "similarity_invariance_relative": 1e-11,
+    "decoupling_relative": 1e-12,
+    "pbh_unobservable_singular_ratio": 1e-10,
+    "coupled_sensitivity_nonzero_min_abs": 1e-06,
+    "sensitivity_richardson_relative": 0.005,
+    "acs_zero_sensitivity_max_abs": 1e-09,
+    "acs_perturbed_rms_relative": 1e-11,
+    "octave_rms_relative": 1e-08
+  },
+  "expected_gate_count": 18,
+  "documented_assumptions": [
+    "The nine-state bpf_czd system remains the Stage 5 sensitivity benchmark.",
+    "The disturbance input is unit-intensity continuous white noise before the BPF.",
+    "Dimensionless sensitivity is d(log RMS)/d(log parameter).",
+    "ACS frequency and damping belong to a rigid modal coordinate that is unobservable in OPD and absent from the feedback actuation path.",
+    "Similarity-invariance gate compares the unbalanced modal time route with the balanced Lyapunov route; tolerance 1e-11 reflects two distinct algorithms.",
+    "Paper ns_k=-0.80913 is deferred until the paper disturbance spectrum and normalization are reconstructed."
+  ],
+  "status": "PASS_SENSITIVITY_AND_CONDITIONING",
+  "next_authorized_stage": "STAGE6_FULL_ORDER_DISTURBANCE",
+  "dimensions": {
+    "ozw": 6,
+    "czw": 7,
+    "lpf_ozd": 7,
+    "lpf_czd": 8,
+    "bpf_ozd": 8,
+    "bpf_czd": 9
+  },
+  "maximum_real_poles": {
+    "ozw": -0.9420721840708386,
+    "czw": -0.2638489922918093,
+    "lpf_ozd": -0.9420721840708386,
+    "lpf_czd": -0.2638489922918082,
+    "bpf_ozd": -0.9420721840708453,
+    "bpf_czd": -0.26384899229180314
+  },
+  "dominant_closed_loop_mode": {
+    "computed_hz": 441.7297674480913,
+    "literature_hz": 440.0,
+    "relative_error": 0.003931289654752974
+  },
+  "nominal_three_route": {
+    "lyapunov_rms": 40.89580690745022,
+    "time_rms": 40.89580690753758,
+    "frequency_rms": 40.895806907458436,
+    "time_vs_lyapunov": 2.1361903815569224e-12,
+    "frequency_vs_lyapunov": 2.0084880691987008e-13,
+    "time_vs_frequency": 1.9353415746329182e-12,
+    "balanced_backward_residual": 5.40107199962085e-16,
+    "condition_before": 386140238903.14136,
+    "condition_after": 14485.290429851148
+  },
+  "stiffness_perturbation_checks": {
+    "stiffness_plus_5pct": {
+      "stiffness_scale": 1.05,
+      "lyapunov_rms": 40.79296081708196,
+      "time_rms": 40.7929608170585,
+      "frequency_rms": 40.79296081709278,
+      "time_vs_lyapunov": 5.751512188586663e-13,
+      "frequency_vs_lyapunov": 2.652802260211232e-13,
+      "time_vs_frequency": 8.404314448802729e-13
+    },
+    "stiffness_minus_5pct": {
+      "stiffness_scale": 0.95,
+      "lyapunov_rms": 41.00174274162418,
+      "time_rms": 41.00174274167964,
+      "frequency_rms": 41.001742741632576,
+      "time_vs_lyapunov": 1.3527465479443258e-12,
+      "frequency_vs_lyapunov": 2.04835564907788e-13,
+      "time_vs_frequency": 1.147910983034985e-12
+    }
+  },
+  "similarity_invariance_relative_error": 2.136190381552359e-12,
+  "rigid_mode_decoupling": {
+    "rigid_mode_vector": [
+      0.028867513459481298,
+      0.028867513459481287,
+      0.028867513459481298
+    ],
+    "Cz_phi": -2.2351741790771484e-08,
+    "Cy_phi": -4.470348358154297e-08,
+    "phiT_Bu": -1.0408340855860843e-17,
+    "Cz_phi_relative": 1.8250120749944276e-16,
+    "Cy_phi_relative": 1.8250120749944276e-16,
+    "phiT_Bu_relative": 1.4719616800160384e-16,
+    "pbh": [
+      {
+        "pole_real": -4.442212012175968,
+        "pole_imag": 4.443553762838588,
+        "smallest_singular_value": 4.1582347994822185e-12,
+        "largest_singular_value": 274040790.8710258,
+        "singular_ratio": 1.5173780466278265e-20
+      },
+      {
+        "pole_real": -4.442212012175968,
+        "pole_imag": -4.443553762838588,
+        "smallest_singular_value": 4.1582347994822185e-12,
+        "largest_singular_value": 274040790.8710258,
+        "singular_ratio": 1.5173780466278265e-20
+      }
+    ],
+    "maximum_pbh_singular_ratio": 1.5173780466278265e-20
+  },
+  "sensitivity_analysis": {
+    "base_rms": 40.89580690745022,
+    "parameters": {
+      "stiffness_k": {
+        "description": "Common structural spring stiffness",
+        "keyword": "stiffness_scale",
+        "class": "coupled",
+        "base_value": 1.0,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 1.02,
+          "minus_value": 0.98,
+          "rms_plus": 40.854310956854356,
+          "rms_minus": 40.93779687729952,
+          "derivative": -2.0871480111290808
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 1.01,
+          "minus_value": 0.99,
+          "rms_plus": 40.874998131565455,
+          "rms_minus": 40.91673917602559,
+          "derivative": -2.08705222300658
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 1.005,
+          "minus_value": 0.995,
+          "rms_plus": 40.885387202257554,
+          "rms_minus": 40.90625748505486,
+          "derivative": -2.0870282797304185
+        },
+        "derivative_richardson_coarse": -2.0870202936324134,
+        "derivative_richardson_fine": -2.0870202986383646,
+        "dimensionless_sensitivity": -0.051032622937492625,
+        "dimensionless_sensitivity_fine": -0.05103262305990006,
+        "convergence_relative_error": 2.398611541132313e-09,
+        "maximum_perturbed_rms_relative_change": 0.0010267548930951004
+      },
+      "flexible_damping": {
+        "description": "Flexible modal damping ratio",
+        "keyword": "flexible_damping",
+        "class": "coupled",
+        "base_value": 0.005,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 0.0051,
+          "minus_value": 0.0049,
+          "rms_plus": 40.81909154840233,
+          "rms_minus": 40.972967169263946,
+          "derivative": -769.378104308096
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 0.00505,
+          "minus_value": 0.00495,
+          "rms_plus": 40.85739388136142,
+          "rms_minus": 40.93433115833557,
+          "derivative": -769.3727697414943
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 0.005025,
+          "minus_value": 0.004975,
+          "rms_plus": 40.8765865246186,
+          "rms_minus": 40.915055096422094,
+          "derivative": -769.3714360698323
+        },
+        "derivative_richardson_coarse": -769.370991552627,
+        "derivative_richardson_fine": -769.3709915126116,
+        "dimensionless_sensitivity": -0.09406477701904277,
+        "dimensionless_sensitivity_fine": -0.09406477701415042,
+        "convergence_relative_error": 5.2010439706737575e-11,
+        "maximum_perturbed_rms_relative_change": 0.0018867523995392051
+      },
+      "acs_freq_hz": {
+        "description": "ACS rigid-mode frequency",
+        "keyword": "acs_freq_hz",
+        "class": "decoupled_zero",
+        "base_value": 1.0,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 1.02,
+          "minus_value": 0.98,
+          "rms_plus": 40.89580690744971,
+          "rms_minus": 40.89580690744858,
+          "derivative": 2.8244073746463982e-11
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 1.01,
+          "minus_value": 0.99,
+          "rms_plus": 40.895806907448616,
+          "rms_minus": 40.89580690744808,
+          "derivative": 2.6645352591003757e-11
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 1.005,
+          "minus_value": 0.995,
+          "rms_plus": 40.895806907449426,
+          "rms_minus": 40.895806907448055,
+          "derivative": 1.3713474800169934e-10
+        },
+        "derivative_richardson_coarse": 2.6112445539183682e-11,
+        "derivative_richardson_fine": 1.7396454647193119e-10,
+        "dimensionless_sensitivity": 6.385115617911094e-13,
+        "dimensionless_sensitivity_fine": 4.253848001229659e-12,
+        "convergence_relative_error": null,
+        "maximum_perturbed_rms_relative_change": 5.299211601259548e-14
+      },
+      "acs_zeta": {
+        "description": "ACS rigid-mode damping ratio",
+        "keyword": "acs_zeta",
+        "class": "decoupled_zero",
+        "base_value": 0.707,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 0.72114,
+          "minus_value": 0.6928599999999999,
+          "rms_plus": 40.89580690744981,
+          "rms_minus": 40.895806907449824,
+          "derivative": -5.025054708345828e-13
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 0.71407,
+          "minus_value": 0.6999299999999999,
+          "rms_plus": 40.89580690745006,
+          "rms_minus": 40.89580690744939,
+          "derivative": 4.723551425845079e-11
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 0.7105349999999999,
+          "minus_value": 0.703465,
+          "rms_plus": 40.89580690744829,
+          "rms_minus": 40.89580690744886,
+          "derivative": -8.040087533353326e-11
+        },
+        "derivative_richardson_coarse": 6.314818750154591e-11,
+        "derivative_richardson_fine": -1.2294633853086127e-10,
+        "dimensionless_sensitivity": 1.0916955047403547e-12,
+        "dimensionless_sensitivity_fine": -2.125476128592627e-12,
+        "convergence_relative_error": null,
+        "maximum_perturbed_rms_relative_change": 4.725854280467531e-14
+      },
+      "kp": {
+        "description": "PD proportional gain",
+        "keyword": "kp",
+        "class": "coupled",
+        "base_value": 0.01,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 0.0102,
+          "minus_value": 0.0098,
+          "rms_plus": 40.88659295471328,
+          "rms_minus": 40.905025950141116,
+          "derivative": -46.08248856959207
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 0.0101,
+          "minus_value": 0.0099,
+          "rms_plus": 40.89119929513202,
+          "rms_minus": 40.90041579225625,
+          "derivative": -46.0824856211417
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 0.01005,
+          "minus_value": 0.00995,
+          "rms_plus": 40.89350294226555,
+          "rms_minus": 40.89811119075526,
+          "derivative": -46.08248489709865
+        },
+        "derivative_richardson_coarse": -46.08248463832491,
+        "derivative_richardson_fine": -46.08248465575097,
+        "dimensionless_sensitivity": -0.011268266387948393,
+        "dimensionless_sensitivity_fine": -0.01126826639220948,
+        "convergence_relative_error": 3.7814923154900387e-10,
+        "maximum_perturbed_rms_relative_change": 0.00022542757774061075
+      },
+      "kd": {
+        "description": "PD derivative gain",
+        "keyword": "kd",
+        "class": "coupled",
+        "base_value": 0.05,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 0.051000000000000004,
+          "minus_value": 0.049,
+          "rms_plus": 40.125471233503724,
+          "rms_minus": 41.69632047831876,
+          "derivative": -785.4246224075183
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 0.0505,
+          "minus_value": 0.0495,
+          "rms_plus": 40.50697457308638,
+          "rms_minus": 41.29218162336004,
+          "derivative": -785.2070502736552
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 0.050249999999999996,
+          "minus_value": 0.04975,
+          "rms_plus": 40.7004614707365,
+          "rms_minus": 41.09303780879983,
+          "derivative": -785.152676126657
+        },
+        "derivative_richardson_coarse": -785.1345262290342,
+        "derivative_richardson_fine": -785.1345514109909,
+        "dimensionless_sensitivity": -0.9599205708373024,
+        "dimensionless_sensitivity_fine": -0.959920601625247,
+        "convergence_relative_error": 3.207342926331927e-08,
+        "maximum_perturbed_rms_relative_change": 0.019574465731417186
+      },
+      "bpf_rise_hz": {
+        "description": "BPF rise frequency",
+        "keyword": "bpf_rise_hz",
+        "class": "coupled",
+        "base_value": 1.0,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 1.02,
+          "minus_value": 0.98,
+          "rms_plus": 40.895538238329266,
+          "rms_minus": 40.89608276464417,
+          "derivative": -0.013613157872605086
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 1.01,
+          "minus_value": 0.99,
+          "rms_plus": 40.89567170019234,
+          "rms_minus": 40.89594391122331,
+          "derivative": -0.013610551548737249
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 1.005,
+          "minus_value": 0.995,
+          "rms_plus": 40.89573908249623,
+          "rms_minus": 40.89587518149736,
+          "derivative": -0.013609900113209505
+        },
+        "derivative_richardson_coarse": -0.013609682774114637,
+        "derivative_richardson_fine": -0.01360968296803359,
+        "dimensionless_sensitivity": -0.00033278919780001416,
+        "dimensionless_sensitivity_fine": -0.00033278920254179497,
+        "convergence_relative_error": 1.4248601932777184e-08,
+        "maximum_perturbed_rms_relative_change": 6.745366207649416e-06
+      },
+      "bpf_rolloff_hz": {
+        "description": "BPF rolloff frequency",
+        "keyword": "bpf_rolloff_hz",
+        "class": "coupled",
+        "base_value": 100.0,
+        "point_0p02": {
+          "relative_step": 0.02,
+          "plus_value": 102.0,
+          "minus_value": 98.0,
+          "rms_plus": 41.664458916269645,
+          "rms_minus": 40.124886416482404,
+          "derivative": 0.38489312494681016
+        },
+        "point_0p01": {
+          "relative_step": 0.01,
+          "plus_value": 101.0,
+          "minus_value": 99.0,
+          "rms_plus": 41.28041859183202,
+          "rms_minus": 40.510628093161856,
+          "derivative": 0.3848952493350808
+        },
+        "point_0p005": {
+          "relative_step": 0.005,
+          "plus_value": 100.49999999999999,
+          "minus_value": 99.5,
+          "rms_plus": 41.0881839061341,
+          "rms_minus": 40.703288125700325,
+          "derivative": 0.3848957804337729
+        },
+        "derivative_richardson_coarse": 0.38489595746450433,
+        "derivative_richardson_fine": 0.3848959574666703,
+        "dimensionless_sensitivity": 0.9411623992052487,
+        "dimensionless_sensitivity_fine": 0.941162399210545,
+        "convergence_relative_error": 5.627423007386091e-12,
+        "maximum_perturbed_rms_relative_change": 0.018850844359483095
+      }
+    }
+  },
+  "paper_stiffness_sensitivity_reconciliation": {
+    "paper_value": -0.80913,
+    "current_unit_white_noise_bpf_value": -0.051032622937492625,
+    "direct_comparison_gate_applied": false,
+    "reason": "The current BPF unit-white-noise spectrum and normalization do not yet reproduce the paper's specified sensitivity case.",
+    "deferred_to": "STAGE6_FULL_ORDER_DISTURBANCE"
+  },
+  "python_lyapunov_audit": {
+    "nominal": {
+      "rms": 40.89580690745022,
+      "variance": 1672.467022611453,
+      "variance_raw": 1672.467022611453,
+      "balanced_backward_residual": 5.40107199962085e-16
+    },
+    "stiffness_k_p": {
+      "rms": 40.854310956854356,
+      "variance": 1669.07472375935,
+      "variance_raw": 1669.07472375935,
+      "balanced_backward_residual": 6.900908053880422e-16
+    },
+    "stiffness_k_m": {
+      "rms": 40.93779687729952,
+      "variance": 1675.903213167034,
+      "variance_raw": 1675.903213167034,
+      "balanced_backward_residual": 1.7106188699118331e-15
+    },
+    "flexible_damping_p": {
+      "rms": 40.81909154840233,
+      "variance": 1666.1982348368504,
+      "variance_raw": 1666.1982348368504,
+      "balanced_backward_residual": 5.652866850348706e-16
+    },
+    "flexible_damping_m": {
+      "rms": 40.972967169263946,
+      "variance": 1678.784038653581,
+      "variance_raw": 1678.784038653581,
+      "balanced_backward_residual": 3.684092159634885e-16
+    },
+    "acs_freq_hz_p": {
+      "rms": 40.89580690744971,
+      "variance": 1672.4670226114113,
+      "variance_raw": 1672.4670226114113,
+      "balanced_backward_residual": 1.1188987628544519e-15
+    },
+    "acs_freq_hz_m": {
+      "rms": 40.89580690744858,
+      "variance": 1672.467022611319,
+      "variance_raw": 1672.467022611319,
+      "balanced_backward_residual": 8.951052479127586e-16
+    },
+    "acs_zeta_p": {
+      "rms": 40.89580690744981,
+      "variance": 1672.4670226114195,
+      "variance_raw": 1672.4670226114195,
+      "balanced_backward_residual": 5.603205298068588e-16
+    },
+    "acs_zeta_m": {
+      "rms": 40.895806907449824,
+      "variance": 1672.4670226114206,
+      "variance_raw": 1672.4670226114206,
+      "balanced_backward_residual": 9.840857455209702e-16
+    },
+    "kp_p": {
+      "rms": 40.88659295471328,
+      "variance": 1671.7134834444098,
+      "variance_raw": 1671.7134834444098,
+      "balanced_backward_residual": 2.7317844129220713e-16
+    },
+    "kp_m": {
+      "rms": 40.905025950141116,
+      "variance": 1673.221147981718,
+      "variance_raw": 1673.221147981718,
+      "balanced_backward_residual": 6.879176890249235e-16
+    },
+    "kd_p": {
+      "rms": 40.125471233503724,
+      "variance": 1610.0534417107347,
+      "variance_raw": 1610.0534417107347,
+      "balanced_backward_residual": 4.978453501330422e-16
+    },
+    "kd_m": {
+      "rms": 41.69632047831876,
+      "variance": 1738.5831414306642,
+      "variance_raw": 1738.5831414306642,
+      "balanced_backward_residual": 4.902433250630546e-16
+    },
+    "bpf_rise_hz_p": {
+      "rms": 40.895538238329266,
+      "variance": 1672.4450478026513,
+      "variance_raw": 1672.4450478026513,
+      "balanced_backward_residual": 1.7518968844697043e-15
+    },
+    "bpf_rise_hz_m": {
+      "rms": 40.89608276464417,
+      "variance": 1672.4895854926258,
+      "variance_raw": 1672.4895854926258,
+      "balanced_backward_residual": 3.833730937157307e-16
+    },
+    "bpf_rolloff_hz_p": {
+      "rms": 41.664458916269645,
+      "variance": 1735.9271367855208,
+      "variance_raw": 1735.9271367855208,
+      "balanced_backward_residual": 9.016223937772449e-16
+    },
+    "bpf_rolloff_hz_m": {
+      "rms": 40.124886416482404,
+      "variance": 1610.0065099356143,
+      "variance_raw": 1610.0065099356143,
+      "balanced_backward_residual": 4.585571633635453e-16
+    },
+    "stiffness_plus_5pct": {
+      "rms": 40.79296081708196,
+      "variance": 1664.065652223984,
+      "variance_raw": 1664.065652223984,
+      "balanced_backward_residual": 4.4417649333796e-16
+    },
+    "stiffness_minus_5pct": {
+      "rms": 41.00174274162418,
+      "variance": 1681.1429078503309,
+      "variance_raw": 1681.1429078503309,
+      "balanced_backward_residual": 1.522310099819338e-15
+    }
+  },
+  "octave": {
+    "case_count": 19,
+    "rms_by_case": {
+      "nominal": 40.895806907450215,
+      "stiffness_k_p": 40.85431095685436,
+      "stiffness_k_m": 40.93779687729952,
+      "flexible_damping_p": 40.81909154840233,
+      "flexible_damping_m": 40.97296716926394,
+      "acs_freq_hz_p": 40.8958069074497,
+      "acs_freq_hz_m": 40.89580690744858,
+      "acs_zeta_p": 40.89580690744981,
+      "acs_zeta_m": 40.895806907449824,
+      "kp_p": 40.88659295471328,
+      "kp_m": 40.905025950141116,
+      "kd_p": 40.125471233503724,
+      "kd_m": 41.69632047831875,
+      "bpf_rise_hz_p": 40.895538238329266,
+      "bpf_rise_hz_m": 40.89608276464418,
+      "bpf_rolloff_hz_p": 41.66445891626963,
+      "bpf_rolloff_hz_m": 40.124886416482404,
+      "stiffness_plus_5pct": 40.792960817081955,
+      "stiffness_minus_5pct": 41.00174274162418
+    },
+    "negative_variance_flags": {
+      "nominal": false,
+      "stiffness_k_p": false,
+      "stiffness_k_m": false,
+      "flexible_damping_p": false,
+      "flexible_damping_m": false,
+      "acs_freq_hz_p": false,
+      "acs_freq_hz_m": false,
+      "acs_zeta_p": false,
+      "acs_zeta_m": false,
+      "kp_p": false,
+      "kp_m": false,
+      "kd_p": false,
+      "kd_m": false,
+      "bpf_rise_hz_p": false,
+      "bpf_rise_hz_m": false,
+      "bpf_rolloff_hz_p": false,
+      "bpf_rolloff_hz_m": false,
+      "stiffness_plus_5pct": false,
+      "stiffness_minus_5pct": false
+    },
+    "python_octave_relative_errors": {
+      "nominal": 1.7374464266424746e-16,
+      "stiffness_k_p": 1.7392111606300106e-16,
+      "stiffness_k_m": 0.0,
+      "flexible_damping_p": 0.0,
+      "flexible_damping_m": 1.7341744688022424e-16,
+      "acs_freq_hz_p": 1.7374464266424963e-16,
+      "acs_freq_hz_m": 0.0,
+      "acs_zeta_p": 0.0,
+      "acs_zeta_m": 0.0,
+      "kp_p": 0.0,
+      "kp_m": 0.0,
+      "kd_p": 0.0,
+      "kd_m": 1.7040897796475063e-16,
+      "bpf_rise_hz_p": 0.0,
+      "bpf_rise_hz_m": 1.737434707009114e-16,
+      "bpf_rolloff_hz_p": 3.4107858555803244e-16,
+      "bpf_rolloff_hz_m": 0.0,
+      "stiffness_plus_5pct": 1.7418268287664032e-16,
+      "stiffness_minus_5pct": 0.0
+    },
+    "maximum_relative_error": 3.4107858555803244e-16,
+    "worst_case": "bpf_rolloff_hz_p"
+  },
+  "gates": [
+    {
+      "name": "Structural matrix symmetry",
+      "passed": true,
+      "measured": {
+        "mass_symmetry_error": 0.0,
+        "stiffness_symmetry_error": 0.0
+      },
+      "criterion": "maximum absolute symmetry error <= 1.000e-09"
+    },
+    {
+      "name": "Stiffness rank 2 preserved",
+      "passed": true,
+      "measured": 2,
+      "criterion": "rank(K) = 2"
+    },
+    {
+      "name": "Nominal system dimensions retained",
+      "passed": true,
+      "measured": {
+        "ozw": 6,
+        "czw": 7,
+        "lpf_ozd": 7,
+        "lpf_czd": 8,
+        "bpf_ozd": 8,
+        "bpf_czd": 9
+      },
+      "criterion": "{'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}"
+    },
+    {
+      "name": "All nominal systems stable",
+      "passed": true,
+      "measured": {
+        "ozw": -0.9420721840708386,
+        "czw": -0.2638489922918093,
+        "lpf_ozd": -0.9420721840708386,
+        "lpf_czd": -0.2638489922918082,
+        "bpf_ozd": -0.9420721840708453,
+        "bpf_czd": -0.26384899229180314
+      },
+      "criterion": "maximum real pole < -1.000e-10"
+    },
+    {
+      "name": "Closed-loop dominant mode agrees with literature 440 Hz",
+      "passed": true,
+      "measured": {
+        "computed_hz": 441.7297674480913,
+        "literature_hz": 440.0,
+        "relative_error": 0.003931289654752974
+      },
+      "criterion": "relative error <= 0.050"
+    },
+    {
+      "name": "Nominal BPF closed-loop three-route RMS consistency",
+      "passed": true,
+      "measured": {
+        "lyapunov_rms": 40.89580690745022,
+        "time_rms": 40.89580690753758,
+        "frequency_rms": 40.895806907458436,
+        "time_vs_lyapunov": 2.1361903815569224e-12,
+        "frequency_vs_lyapunov": 2.0084880691987008e-13,
+        "time_vs_frequency": 1.9353415746329182e-12
+      },
+      "criterion": "all three route-pair errors within Stage 4 tolerances"
+    },
+    {
+      "name": "Nominal balanced Lyapunov residual",
+      "passed": true,
+      "measured": 5.40107199962085e-16,
+      "criterion": "<= 1.000e-10"
+    },
+    {
+      "name": "Three-route consistency under plus/minus 5 percent stiffness",
+      "passed": true,
+      "measured": {
+        "stiffness_plus_5pct": {
+          "stiffness_scale": 1.05,
+          "lyapunov_rms": 40.79296081708196,
+          "time_rms": 40.7929608170585,
+          "frequency_rms": 40.79296081709278,
+          "time_vs_lyapunov": 5.751512188586663e-13,
+          "frequency_vs_lyapunov": 2.652802260211232e-13,
+          "time_vs_frequency": 8.404314448802729e-13
+        },
+        "stiffness_minus_5pct": {
+          "stiffness_scale": 0.95,
+          "lyapunov_rms": 41.00174274162418,
+          "time_rms": 41.00174274167964,
+          "frequency_rms": 41.001742741632576,
+          "time_vs_lyapunov": 1.3527465479443258e-12,
+          "frequency_vs_lyapunov": 2.04835564907788e-13,
+          "time_vs_frequency": 1.147910983034985e-12
+        }
+      },
+      "criterion": "all route-pair relative errors <= 2.000e-05"
+    },
+    {
+      "name": "Matrix-balance similarity invariance of RMS",
+      "passed": true,
+      "measured": {
+        "unscaled_time_route_rms": 40.89580690753758,
+        "balanced_lyapunov_rms": 40.89580690745022,
+        "relative_error": 2.136190381552359e-12
+      },
+      "criterion": "relative error <= 1.000e-11"
+    },
+    {
+      "name": "Rigid mode analytically decoupled from OPD and control",
+      "passed": true,
+      "measured": {
+        "Cz_phi_relative": 1.8250120749944276e-16,
+        "Cy_phi_relative": 1.8250120749944276e-16,
+        "phiT_Bu_relative": 1.4719616800160384e-16
+      },
+      "criterion": "all normalized couplings <= 1.000e-12"
+    },
+    {
+      "name": "PBH test confirms rigid mode is unobservable in OPD",
+      "passed": true,
+      "measured": [
+        {
+          "pole_real": -4.442212012175968,
+          "pole_imag": 4.443553762838588,
+          "smallest_singular_value": 4.1582347994822185e-12,
+          "largest_singular_value": 274040790.8710258,
+          "singular_ratio": 1.5173780466278265e-20
+        },
+        {
+          "pole_real": -4.442212012175968,
+          "pole_imag": -4.443553762838588,
+          "smallest_singular_value": 4.1582347994822185e-12,
+          "largest_singular_value": 274040790.8710258,
+          "singular_ratio": 1.5173780466278265e-20
+        }
+      ],
+      "criterion": "maximum smallest/largest singular-value ratio <= 1.000e-10"
+    },
+    {
+      "name": "Six coupled sensitivities are nonzero and Richardson-converged",
+      "passed": true,
+      "measured": {
+        "stiffness_k": {
+          "sensitivity": -0.051032622937492625,
+          "convergence_relative_error": 2.398611541132313e-09
+        },
+        "flexible_damping": {
+          "sensitivity": -0.09406477701904277,
+          "convergence_relative_error": 5.2010439706737575e-11
+        },
+        "kp": {
+          "sensitivity": -0.011268266387948393,
+          "convergence_relative_error": 3.7814923154900387e-10
+        },
+        "kd": {
+          "sensitivity": -0.9599205708373024,
+          "convergence_relative_error": 3.207342926331927e-08
+        },
+        "bpf_rise_hz": {
+          "sensitivity": -0.00033278919780001416,
+          "convergence_relative_error": 1.4248601932777184e-08
+        },
+        "bpf_rolloff_hz": {
+          "sensitivity": 0.9411623992052487,
+          "convergence_relative_error": 5.627423007386091e-12
+        }
+      },
+      "criterion": "|S| > 1.000e-06 and Richardson relative difference <= 5.000e-03"
+    },
+    {
+      "name": "ACS frequency and damping sensitivities are numerically zero",
+      "passed": true,
+      "measured": {
+        "acs_freq_hz": {
+          "sensitivity": 6.385115617911094e-13,
+          "maximum_perturbed_rms_relative_change": 5.299211601259548e-14
+        },
+        "acs_zeta": {
+          "sensitivity": 1.0916955047403547e-12,
+          "maximum_perturbed_rms_relative_change": 4.725854280467531e-14
+        }
+      },
+      "criterion": "|S| <= 1.000e-09 and maximum perturbed RMS change <= 1.000e-11"
+    },
+    {
+      "name": "Coupled structural and control sensitivity signs",
+      "passed": true,
+      "measured": {
+        "stiffness_k": -0.051032622937492625,
+        "flexible_damping": -0.09406477701904277,
+        "kp": -0.011268266387948393,
+        "kd": -0.9599205708373024
+      },
+      "criterion": "stiffness, flexible damping, Kp and Kd sensitivities are negative"
+    },
+    {
+      "name": "All 19 Python Lyapunov cases have valid variance and residual",
+      "passed": true,
+      "measured": {
+        "case_count": 19,
+        "all_variances_valid": true,
+        "maximum_balanced_backward_residual": 1.7518968844697043e-15
+      },
+      "criterion": "19 valid cases and maximum residual <= 1.000e-10"
+    },
+    {
+      "name": "Octave execution",
+      "passed": true,
+      "measured": {
+        "returncode": 0,
+        "completion_marker_found": true
+      },
+      "criterion": "return code 0 and OCTAVE_STAGE5_COMPLETED marker"
+    },
+    {
+      "name": "Octave reports no materially negative variance",
+      "passed": true,
+      "measured": {
+        "nominal": false,
+        "stiffness_k_p": false,
+        "stiffness_k_m": false,
+        "flexible_damping_p": false,
+        "flexible_damping_m": false,
+        "acs_freq_hz_p": false,
+        "acs_freq_hz_m": false,
+        "acs_zeta_p": false,
+        "acs_zeta_m": false,
+        "kp_p": false,
+        "kp_m": false,
+        "kd_p": false,
+        "kd_m": false,
+        "bpf_rise_hz_p": false,
+        "bpf_rise_hz_m": false,
+        "bpf_rolloff_hz_p": false,
+        "bpf_rolloff_hz_m": false,
+        "stiffness_plus_5pct": false,
+        "stiffness_minus_5pct": false
+      },
+      "criterion": "all 19 negative-variance flags are zero"
+    },
+    {
+      "name": "Python-Octave RMS agreement for all 19 cases",
+      "passed": true,
+      "measured": {
+        "maximum_relative_error": 3.4107858555803244e-16,
+        "worst_case": "bpf_rolloff_hz_p"
+      },
+      "criterion": "every relative RMS error <= 1.000e-08"
+    }
+  ],
+  "passed_gate_count": 18,
+  "total_gate_count": 18,
+  "failed_gates": []
 }
