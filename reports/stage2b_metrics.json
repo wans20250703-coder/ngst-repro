@@ -1,0 +1,769 @@
+{
+  "stage": "2B",
+  "stage_name": "Paper-parameter 3DOF structural benchmark",
+  "status": "PASS_PAPER_VALIDATED",
+  "implementation": "INDEPENDENT_PYTHON_AND_GENERATED_OCTAVE",
+  "reference_code_usage": "PARAMETERS_ONLY",
+  "final_literature_relative_error_limit": 0.05,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-1073-azure-x86_64-with-glibc2.35",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "parameter_source": {
+    "file": "reference_m/build_3dof_model.m",
+    "exists": true,
+    "sha256": "cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce60a501edd0",
+    "usage": "Numeric parameters and literature targets only; reference implementation was not executed or imported."
+  },
+  "tolerances": {
+    "parameter_identity_relative": 1e-14,
+    "symmetry_absolute": 1e-09,
+    "positive_mass_eigenvalue": 1e-10,
+    "stiffness_psd_scaled": 1e-12,
+    "stiffness_rank_tolerance": 1e-05,
+    "rigid_eigenvalue_absolute": 1e-07,
+    "analytic_spectrum_relative": 1e-11,
+    "raw_mode_residual_relative": 1e-13,
+    "modal_mass_relative": 1e-12,
+    "mass_orthogonality_absolute": 1e-10,
+    "modal_stiffness_relative": 1e-10,
+    "mac_diagonal_minimum": 0.9999999999,
+    "mac_off_diagonal_maximum": 1e-10,
+    "modal_damping_relative": 1e-10,
+    "unstabilized_zero_eigenvalue_absolute": 1e-08,
+    "stabilized_real_part_upper_bound": -1e-10,
+    "octave_spectrum_relative": 1e-09,
+    "octave_frequency_relative": 1e-09,
+    "octave_mode_mac_minimum": 0.99999999,
+    "octave_condition_relative": 1e-08
+  },
+  "paper_parameter_gate": "PASS_FOR_STRUCTURAL_MODEL",
+  "next_authorized_stage": "STAGE3_3DOF_INTEGRATED_LOOP",
+  "parameters": {
+    "base_mass_kg": 200.0,
+    "middle_mass_factor": 4.0,
+    "youngs_modulus_pa": 71000000000.0,
+    "cross_section_area_m2": 0.001,
+    "reference_length_m": 10.0,
+    "spring_stiffness_n_m": 7100000.0,
+    "flexible_damping_ratio": 0.005,
+    "acs_frequency_hz": 1.0,
+    "acs_damping_ratio": 0.707
+  },
+  "literature_targets": {
+    "frequencies_hz": [
+      0.0,
+      29.99,
+      36.73
+    ],
+    "modal_masses_kg": [
+      1200.0,
+      400.0,
+      2400.0
+    ],
+    "stabilized_condition_number": 54583.0
+  },
+  "mass_matrix": [
+    [
+      200.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      800.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      200.0
+    ]
+  ],
+  "stiffness_matrix": [
+    [
+      7100000.0,
+      -7100000.0,
+      0.0
+    ],
+    [
+      -7100000.0,
+      14200000.0,
+      -7100000.0
+    ],
+    [
+      0.0,
+      -7100000.0,
+      7100000.0
+    ]
+  ],
+  "raw_mode_matrix": [
+    [
+      1.0,
+      1.0,
+      2.0
+    ],
+    [
+      1.0,
+      0.0,
+      -1.0
+    ],
+    [
+      1.0,
+      -1.0,
+      2.0
+    ]
+  ],
+  "raw_modal_mass_matrix": [
+    [
+      1200.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      400.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      2400.0
+    ]
+  ],
+  "raw_modal_masses_kg": [
+    1200.0,
+    400.0,
+    2400.0
+  ],
+  "target_mass_normalized_modes": [
+    [
+      0.028867513459481284,
+      0.05,
+      0.040824829046386304
+    ],
+    [
+      0.028867513459481284,
+      0.0,
+      -0.020412414523193152
+    ],
+    [
+      0.028867513459481284,
+      -0.05,
+      0.040824829046386304
+    ]
+  ],
+  "analytic_eigenvalues": [
+    0.0,
+    35500.0,
+    53250.0
+  ],
+  "analytic_frequencies_hz": [
+    0.0,
+    29.987088968850372,
+    36.72653342256279
+  ],
+  "numeric_eigenvalues_raw": [
+    -1.971756091734278e-13,
+    35500.0,
+    53249.99999999999
+  ],
+  "numeric_eigenvalues": [
+    0.0,
+    35500.0,
+    53249.99999999999
+  ],
+  "numeric_frequencies_hz": [
+    0.0,
+    29.987088968850372,
+    36.72653342256279
+  ],
+  "numeric_mass_normalized_modes": [
+    [
+      0.028867513459481284,
+      0.05,
+      0.040824829046386284
+    ],
+    [
+      0.028867513459481287,
+      -1.655956890018044e-18,
+      -0.02041241452319315
+    ],
+    [
+      0.028867513459481305,
+      -0.04999999999999997,
+      0.040824829046386304
+    ]
+  ],
+  "numeric_modal_mass": [
+    [
+      1.0000000000000002,
+      -1.043740622907824e-16,
+      9.47867379330086e-17
+    ],
+    [
+      -3.080637285193216e-17,
+      0.9999999999999993,
+      9.578882786617487e-17
+    ],
+    [
+      1.2160360899718245e-16,
+      1.273900618511639e-16,
+      0.9999999999999997
+    ]
+  ],
+  "numeric_modal_stiffness": [
+    [
+      2.088369526790676e-13,
+      -6.890027437478349e-12,
+      5.612399185833959e-12
+    ],
+    [
+      -8.534055286160343e-12,
+      35499.99999999998,
+      7.984820791705164e-12
+    ],
+    [
+      2.6522965417889754e-12,
+      8.78467559100083e-12,
+      53249.999999999985
+    ]
+  ],
+  "paper_numeric_mac": [
+    [
+      1.0000000000000002,
+      1.2325951644078323e-32,
+      0.0
+    ],
+    [
+      2.7733391199176196e-32,
+      1.0,
+      2.7733391199176207e-32
+    ],
+    [
+      1.232595164407831e-32,
+      7.703719777548949e-32,
+      1.0000000000000002
+    ]
+  ],
+  "flexible_frequency_relative_errors": [
+    9.706672722994657e-05,
+    9.438000101303253e-05
+  ],
+  "physical_damping_matrix": [
+    [
+      342.25418027035863,
+      -307.6794869123819,
+      -34.574693357976635
+    ],
+    [
+      -307.67948691238183,
+      615.3589738247638,
+      -307.67948691238195
+    ],
+    [
+      -34.57469335797664,
+      -307.679486912382,
+      342.2541802703585
+    ]
+  ],
+  "modal_damping_matrix": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.8841443681416772,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      2.307596151842865
+    ]
+  ],
+  "unstabilized_state_eigenvalues": [
+    {
+      "real": -0.9420721840708388,
+      "imag": 188.4120816189875
+    },
+    {
+      "real": -0.9420721840708388,
+      "imag": -188.4120816189875
+    },
+    {
+      "real": -1.1537980759214337,
+      "imag": 230.7567306710684
+    },
+    {
+      "real": -1.1537980759214337,
+      "imag": -230.7567306710684
+    },
+    {
+      "real": 0.0,
+      "imag": 0.0
+    },
+    {
+      "real": 0.0,
+      "imag": 0.0
+    }
+  ],
+  "stabilized_state_matrix": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      -39.47841760435743,
+      -0.0,
+      -0.0,
+      -8.884424024351935,
+      -0.0,
+      -0.0
+    ],
+    [
+      -0.0,
+      -35500.0,
+      -0.0,
+      -0.0,
+      -1.8841443681416772,
+      -0.0
+    ],
+    [
+      -0.0,
+      -0.0,
+      -53249.99999999999,
+      -0.0,
+      -0.0,
+      -2.307596151842865
+    ]
+  ],
+  "stabilized_state_eigenvalues": [
+    {
+      "real": -4.442212012175968,
+      "imag": 4.443553762838588
+    },
+    {
+      "real": -4.442212012175968,
+      "imag": -4.443553762838588
+    },
+    {
+      "real": -1.1537980759214337,
+      "imag": 230.7567306710684
+    },
+    {
+      "real": -1.1537980759214337,
+      "imag": -230.7567306710684
+    },
+    {
+      "real": -0.9420721840708386,
+      "imag": 188.41208161898743
+    },
+    {
+      "real": -0.9420721840708386,
+      "imag": -188.41208161898743
+    }
+  ],
+  "stabilized_condition_number": 54582.58100292482,
+  "condition_number_literature_relative_error": 7.676329171777705e-06,
+  "octave": {
+    "eigenvalues": [
+      0.0,
+      35499.99999999999,
+      53249.99999999999
+    ],
+    "omega_raw_rad_s": [
+      0.0,
+      188.4144368141677,
+      230.7596151842865
+    ],
+    "frequencies_hz": [
+      0.0,
+      29.98708896885037,
+      36.72653342256279
+    ],
+    "modes": [
+      [
+        0.028867513459481294,
+        0.05000000000000001,
+        0.04082482904638629
+      ],
+      [
+        0.028867513459481287,
+        -3.3119137800360884e-18,
+        -0.020412414523193152
+      ],
+      [
+        0.028867513459481298,
+        -0.049999999999999996,
+        0.04082482904638631
+      ]
+    ],
+    "target_raw_modal_mass": [
+      [
+        1200.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        400.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        2400.0
+      ]
+    ],
+    "numeric_modal_mass": [
+      [
+        1.0000000000000002,
+        1.832573087291428e-18,
+        1.540998796503102e-16
+      ],
+      [
+        -5.551115123125783e-17,
+        1.0000000000000002,
+        -9.71445146547012e-17
+      ],
+      [
+        1.162267824878059e-16,
+        -2.151765234349486e-17,
+        1.0000000000000002
+      ]
+    ],
+    "numeric_modal_stiffness": [
+      [
+        2.0883695267906653e-13,
+        -1.5163370559179145e-12,
+        6.15995286851849e-12
+      ],
+      [
+        -2.0167322371373275e-12,
+        35500.0,
+        2.115494414169679e-13
+      ],
+      [
+        8.45296259586647e-12,
+        5.4481326228650905e-12,
+        53250.0
+      ]
+    ],
+    "python_octave_spectrum_relative_error": 1.1368943989616893e-16,
+    "python_octave_frequency_relative_error": 7.493002812720939e-17,
+    "python_octave_mac": [
+      [
+        0.9999999999999998,
+        4.9303806576313227e-32,
+        6.933347799794049e-33
+      ],
+      [
+        1.2325951644078315e-32,
+        1.0,
+        3.0814879110195794e-33
+      ],
+      [
+        2.77333911991762e-32,
+        0.0,
+        0.9999999999999999
+      ]
+    ],
+    "condition_number": 54582.58100292482,
+    "python_octave_condition_relative_error": 0.0,
+    "state_eigenvalues": [
+      {
+        "real": -4.442212012175968,
+        "imag": 4.443553762838588
+      },
+      {
+        "real": -4.442212012175968,
+        "imag": -4.443553762838588
+      },
+      {
+        "real": -1.1537980759214337,
+        "imag": 230.7567306710684
+      },
+      {
+        "real": -1.1537980759214337,
+        "imag": -230.7567306710684
+      },
+      {
+        "real": -0.9420721840708386,
+        "imag": 188.4120816189874
+      },
+      {
+        "real": -0.9420721840708386,
+        "imag": -188.4120816189874
+      }
+    ]
+  },
+  "gates": [
+    {
+      "name": "Parameter identity k = E*A/l0",
+      "passed": true,
+      "measured": 0.0,
+      "criterion": "relative error <= 1.000e-14"
+    },
+    {
+      "name": "Mass matrix symmetry",
+      "passed": true,
+      "measured": 0.0,
+      "criterion": "max|M-M^T| <= 1.000e-09"
+    },
+    {
+      "name": "Stiffness matrix symmetry",
+      "passed": true,
+      "measured": 0.0,
+      "criterion": "max|K-K^T| <= 1.000e-09"
+    },
+    {
+      "name": "Mass matrix positive definiteness",
+      "passed": true,
+      "measured": [
+        200.0,
+        200.0,
+        800.0
+      ],
+      "criterion": "minimum eig(M) > 1.000e-10"
+    },
+    {
+      "name": "Stiffness matrix positive semidefiniteness",
+      "passed": true,
+      "measured": {
+        "eigenvalues": [
+          -4.756163504487584e-10,
+          7100000.0,
+          21300000.000000004
+        ],
+        "lower_bound": -2.13e-05
+      },
+      "criterion": "minimum eig(K) is nonnegative within scaled roundoff"
+    },
+    {
+      "name": "Stiffness matrix rank",
+      "passed": true,
+      "measured": 2,
+      "criterion": "rank(K) = 2 for one rigid translational mode"
+    },
+    {
+      "name": "Raw analytical mode residuals",
+      "passed": true,
+      "measured": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "criterion": "maximum normalized residual <= 1.000e-13"
+    },
+    {
+      "name": "Paper modal masses",
+      "passed": true,
+      "measured": {
+        "computed_kg": [
+          1200.0,
+          400.0,
+          2400.0
+        ],
+        "literature_kg": [
+          1200.0,
+          400.0,
+          2400.0
+        ],
+        "relative_error": 0.0
+      },
+      "criterion": "vector relative error <= 0.050"
+    },
+    {
+      "name": "Exactly one structural rigid-body mode",
+      "passed": true,
+      "measured": {
+        "raw_rigid_eigenvalue": -1.971756091734278e-13,
+        "zero_mode_count": 1
+      },
+      "criterion": "one and only one generalized structural eigenvalue is zero"
+    },
+    {
+      "name": "Analytical-numerical generalized spectrum",
+      "passed": true,
+      "measured": 1.136894398961689e-16,
+      "criterion": "relative eigenvalue-vector error <= 1.000e-11"
+    },
+    {
+      "name": "Literature flexible frequencies",
+      "passed": true,
+      "measured": {
+        "computed_hz": [
+          29.987088968850372,
+          36.72653342256279
+        ],
+        "literature_hz": [
+          29.99,
+          36.73
+        ],
+        "individual_relative_errors": [
+          9.706672722994657e-05,
+          9.438000101303253e-05
+        ],
+        "maximum_relative_error": 9.706672722994657e-05
+      },
+      "criterion": "each flexible frequency relative error <= 0.050"
+    },
+    {
+      "name": "Numerical eigenpair residuals",
+      "passed": true,
+      "measured": [
+        1.3924870073127116e-16,
+        6.966437795337395e-17,
+        4.20735007164806e-17
+      ],
+      "criterion": "maximum normalized residual <= 1.000e-13"
+    },
+    {
+      "name": "Numerical modal mass orthonormality",
+      "passed": true,
+      "measured": 6.661338147750939e-16,
+      "criterion": "max|Phi^T M Phi-I| <= 1.000e-10"
+    },
+    {
+      "name": "Numerical modal stiffness diagonalization",
+      "passed": true,
+      "measured": 1.6497043363381843e-16,
+      "criterion": "relative maximum off-diagonal term <= 1.000e-10"
+    },
+    {
+      "name": "Paper-to-numerical mode-shape MAC",
+      "passed": true,
+      "measured": {
+        "diagonal": [
+          1.0000000000000002,
+          1.0,
+          1.0000000000000002
+        ],
+        "minimum_diagonal": 1.0,
+        "maximum_off_diagonal": 7.703719777548949e-32
+      },
+      "criterion": "paired MAC >= 0.999999999900 and cross-mode MAC <= 1.000e-10"
+    },
+    {
+      "name": "Modal damping reconstruction",
+      "passed": true,
+      "measured": 9.79787334195658e-16,
+      "criterion": "relative damping reconstruction error <= 1.000e-10"
+    },
+    {
+      "name": "Free rigid-body state pair",
+      "passed": true,
+      "measured": {
+        "zero_state_eigenvalue_count": 2,
+        "state_eigenvalues": [
+          {
+            "real": -0.9420721840708388,
+            "imag": 188.4120816189875
+          },
+          {
+            "real": -0.9420721840708388,
+            "imag": -188.4120816189875
+          },
+          {
+            "real": -1.1537980759214337,
+            "imag": 230.7567306710684
+          },
+          {
+            "real": -1.1537980759214337,
+            "imag": -230.7567306710684
+          },
+          {
+            "real": 0.0,
+            "imag": 0.0
+          },
+          {
+            "real": 0.0,
+            "imag": 0.0
+          }
+        ]
+      },
+      "criterion": "a second-order free rigid coordinate gives exactly two zero state eigenvalues"
+    },
+    {
+      "name": "ACS-stabilized state asymptotic stability",
+      "passed": true,
+      "measured": -0.9420721840708386,
+      "criterion": "max real(eig(A_stabilized)) < -1.000e-10"
+    },
+    {
+      "name": "Literature stabilized condition number",
+      "passed": true,
+      "measured": {
+        "computed": 54582.58100292482,
+        "literature": 54583.0,
+        "relative_error": 7.676329171777705e-06
+      },
+      "criterion": "relative error <= 0.050"
+    },
+    {
+      "name": "Octave execution",
+      "passed": true,
+      "measured": {
+        "returncode": 0,
+        "completion_marker": true
+      },
+      "criterion": "return code 0 and completion marker present"
+    },
+    {
+      "name": "Python-Octave generalized spectrum",
+      "passed": true,
+      "measured": 1.1368943989616893e-16,
+      "criterion": "relative spectrum error <= 1.000e-09"
+    },
+    {
+      "name": "Python-Octave natural frequencies",
+      "passed": true,
+      "measured": 7.493002812720939e-17,
+      "criterion": "relative frequency-vector error <= 1.000e-09"
+    },
+    {
+      "name": "Python-Octave mode-shape MAC",
+      "passed": true,
+      "measured": [
+        0.9999999999999998,
+        1.0,
+        0.9999999999999999
+      ],
+      "criterion": "minimum paired MAC >= 0.999999990000"
+    },
+    {
+      "name": "Python-Octave stabilized condition number",
+      "passed": true,
+      "measured": 0.0,
+      "criterion": "relative condition-number error <= 1.000e-08"
+    }
+  ],
+  "passed_gate_count": 24,
+  "total_gate_count": 24,
+  "failed_gates": []
+}
