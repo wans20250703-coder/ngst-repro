@@ -1,158 +1,104 @@
+Traceback (most recent call last):
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 1205, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 967, in main
+    paper_sensitivity = paper_stiffness_sensitivity()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 328, in paper_stiffness_sensitivity
+    base_rms = open_loop_white_noise_rms(1.0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 309, in open_loop_white_noise_rms
+    s5.scaled_lyapunov_rms(
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 457, in scaled_lyapunov_rms
+    B = np.asarray(system["B"], dtype=float)
+                   ~~~~~~^^^^^
+KeyError: 'B'
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 5 FIXED (R2)
+NGST REPRODUCTION: STAGE 6
 ===============================================================================
-Suggested filename: run_stage5_fix.py
-Python: 3.11.18
-NumPy:  2.4.6
-SciPy:  1.17.1
-[PASS] Structural matrix symmetry
-       measured: {'mass_symmetry_error': 0.0, 'stiffness_symmetry_error': 0.0}
-       criterion: maximum absolute symmetry error <= 1.000e-09
-[PASS] Stiffness rank 2 preserved
-       measured: 2
-       criterion: rank(K) = 2
-[PASS] Nominal system dimensions retained
-       measured: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
-       criterion: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
-[PASS] All nominal systems stable
-       measured: {'ozw': -0.9420721840708386, 'czw': -0.2638489922918093, 'lpf_ozd': -0.9420721840708386, 'lpf_czd': -0.2638489922918082, 'bpf_ozd': -0.9420721840708453, 'bpf_czd': -0.26384899229180314}
-       criterion: maximum real pole < -1.000e-10
+Suggested filename: run_stage6.py
+Python:     3.11.18
+NumPy:      2.4.6
+SciPy:      1.17.1
+Matplotlib: 3.11.2
+
+Flexible natural frequencies [Hz]: 29.987089, 36.726533
+[PASS] Stage 5 benchmark RMS reproduced without drift
+       measured: {'stage5_rms': 40.89580690745022, 'stage6_rms': 40.895806907450435, 'relative_error': 5.212339279927424e-15}
+       criterion: relative error <= 1.000e-12
 [PASS] Closed-loop dominant mode agrees with literature 440 Hz
-       measured: {'computed_hz': 441.7297674480913, 'literature_hz': 440.0, 'relative_error': 0.003931289654752974}
+       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
        criterion: relative error <= 0.050
 
 ===============================================================================
-NOMINAL BPF_CZD THREE-ROUTE CHECK
+FREQUENCY SWEEP
 ===============================================================================
-Lyapunov RMS: 4.089580690745022e+01
-Time RMS:     4.089580690753758e+01
-Frequency RMS:4.089580690745844e+01
-[PASS] Nominal BPF closed-loop three-route RMS consistency
-       measured: {'lyapunov_rms': 40.89580690745022, 'time_rms': 40.89580690753758, 'frequency_rms': 40.895806907458436, 'time_vs_lyapunov': 2.1361903815569224e-12, 'frequency_vs_lyapunov': 2.0084880691987008e-13, 'time_vs_frequency': 1.9353415746329182e-12}
-       criterion: all three route-pair errors within Stage 4 tolerances
-[PASS] Nominal balanced Lyapunov residual
-       measured: 5.40107199962085e-16
-       criterion: <= 1.000e-10
+Grid: 240001 logarithmic points from 0.001 Hz to 5000 Hz
+Sweep complete.
+[FAIL] Open-loop OPD peaks at flexible natural frequencies
+       measured: [{'target_hz': 29.987088968850372, 'peak_hz': 36.72461780027327, 'peak_magnitude': 4694.8251134741695, 'relative_error': 0.22468098982270765}, {'target_hz': 36.726533422562795, 'peak_hz': 36.72461780027327, 'peak_magnitude': 4694.8251134741695, 'relative_error': 5.215908257615462e-05}]
+       criterion: every peak frequency within 1.000e-02 relative
+[PASS] Closed loop attenuates the dominant resonance peak
+       measured: {'open_loop_peak': 4694.8251134741695, 'closed_loop_peak': 0.3298019929860999, 'attenuation_ratio': 14235.284241208456}
+       criterion: open/closed peak ratio >= 1.050
+[PASS] BPF shaping filter peaks inside the rise-rolloff band
+       measured: {'peak_hz': 10.000249012459712, 'rise_hz': 1.0, 'rolloff_hz': 100.0}
+       criterion: peak between 1 Hz and 100 Hz
 
 ===============================================================================
-PERTURBED STIFFNESS THREE-ROUTE CHECK
+PARSEVAL CONSISTENCY
 ===============================================================================
-stiffness_plus_5pct: L=4.079296081708e+01, T=4.079296081706e+01, F=4.079296081709e+01
-stiffness_minus_5pct: L=4.100174274162e+01, T=4.100174274168e+01, F=4.100174274163e+01
-[PASS] Three-route consistency under plus/minus 5 percent stiffness
-       measured: {'stiffness_plus_5pct': {'stiffness_scale': 1.05, 'lyapunov_rms': 40.79296081708196, 'time_rms': 40.7929608170585, 'frequency_rms': 40.79296081709278, 'time_vs_lyapunov': 5.751512188586663e-13, 'frequency_vs_lyapunov': 2.652802260211232e-13, 'time_vs_frequency': 8.404314448802729e-13}, 'stiffness_minus_5pct': {'stiffness_scale': 0.95, 'lyapunov_rms': 41.00174274162418, 'time_rms': 41.00174274167964, 'frequency_rms': 41.001742741632576, 'time_vs_lyapunov': 1.3527465479443258e-12, 'frequency_vs_lyapunov': 2.04835564907788e-13, 'time_vs_frequency': 1.147910983034985e-12}}
-       criterion: all route-pair relative errors <= 2.000e-05
-[PASS] Matrix-balance similarity invariance of RMS
-       measured: {'unscaled_time_route_rms': 40.89580690753758, 'balanced_lyapunov_rms': 40.89580690745022, 'relative_error': 2.136190381552359e-12}
-       criterion: relative error <= 1.000e-11
+czw        Lyapunov RMS=183.585340270890  PSD RMS=183.584457586149  rel=9.616047e-06
+[FAIL] Parseval consistency for czw
+       measured: {'lyapunov_rms': 183.58534027088967, 'lyapunov_variance': 33703.577162378344, 'integrated_variance': 33703.253067200625, 'integrated_rms': 183.58445758614923, 'relative_error': 9.616046871149845e-06}
+       criterion: integrated PSD variance matches Lyapunov within 1.000e-06
+lpf_czd    Lyapunov RMS=41.133257117354  PSD RMS=41.129579479304  rel=1.788078e-04
+[FAIL] Parseval consistency for lpf_czd
+       measured: {'lyapunov_rms': 41.13325711735364, 'lyapunov_variance': 1691.9448410823236, 'integrated_variance': 1691.6423081443636, 'integrated_rms': 41.12957947930374, 'relative_error': 0.00017880780189410156}
+       criterion: integrated PSD variance matches Lyapunov within 1.000e-06
+bpf_czd    Lyapunov RMS=40.895806907450  PSD RMS=40.895806856848  rel=2.474681e-09
+[PASS] Parseval consistency for bpf_czd
+       measured: {'lyapunov_rms': 40.895806907450435, 'lyapunov_variance': 1672.4670226114706, 'integrated_variance': 1672.4670184726483, 'integrated_rms': 40.895806856848395, 'relative_error': 2.4746809649252473e-09}
+       criterion: integrated PSD variance matches Lyapunov within 1.000e-06
 
 ===============================================================================
-RIGID-MODE DECOUPLING PROOF
+CUMULATIVE RMS CURVES
 ===============================================================================
-Cz*phi relative: 1.825012074994428e-16
-Cy*phi relative: 1.825012074994428e-16
-phiT*Bu relative: 1.471961680016038e-16
-PBH maximum singular ratio: 1.517378046627826e-20
-[PASS] Rigid mode analytically decoupled from OPD and control
-       measured: {'Cz_phi_relative': 1.8250120749944276e-16, 'Cy_phi_relative': 1.8250120749944276e-16, 'phiT_Bu_relative': 1.4719616800160384e-16}
-       criterion: all normalized couplings <= 1.000e-12
-[PASS] PBH test confirms rigid mode is unobservable in OPD
-       measured: [{'pole_real': -4.442212012175968, 'pole_imag': 4.443553762838588, 'smallest_singular_value': 4.1582347994822185e-12, 'largest_singular_value': 274040790.8710258, 'singular_ratio': 1.5173780466278265e-20}, {'pole_real': -4.442212012175968, 'pole_imag': -4.443553762838588, 'smallest_singular_value': 4.1582347994822185e-12, 'largest_singular_value': 274040790.8710258, 'singular_ratio': 1.5173780466278265e-20}]
-       criterion: maximum smallest/largest singular-value ratio <= 1.000e-10
+czw        final=183.584457586149  target=183.585340270890  rel=4.808035e-06  monotonic=True
+[PASS] Cumulative RMS converges and is monotonic for czw
+       measured: {'final_cumulative_rms': 183.58445758614945, 'lyapunov_rms': 183.58534027088967, 'convergence_relative_error': 4.808034992971512e-06, 'minimum_increment': 1.1409724720579106e-08, 'monotonic': True}
+       criterion: final cumulative RMS within 1.000e-04 of Lyapunov and non-decreasing
+lpf_czd    final=41.129579479304  target=41.133257117354  rel=8.940790e-05  monotonic=True
+[PASS] Cumulative RMS converges and is monotonic for lpf_czd
+       measured: {'final_cumulative_rms': 41.12957947930381, 'lyapunov_rms': 41.13325711735364, 'convergence_relative_error': 8.940789783160682e-05, 'minimum_increment': 2.036415480688447e-11, 'monotonic': True}
+       criterion: final cumulative RMS within 1.000e-04 of Lyapunov and non-decreasing
+bpf_czd    final=40.895806856848  target=40.895806907450  rel=1.237341e-09  monotonic=True
+[PASS] Cumulative RMS converges and is monotonic for bpf_czd
+       measured: {'final_cumulative_rms': 40.89580685684836, 'lyapunov_rms': 40.895806907450435, 'convergence_relative_error': 1.2373414108994823e-09, 'minimum_increment': 2.0477841644606087e-11, 'monotonic': True}
+       criterion: final cumulative RMS within 1.000e-04 of Lyapunov and non-decreasing
 
 ===============================================================================
-CORRECTED DIMENSIONLESS SENSITIVITY ANALYSIS
+PAPER NORMALIZED STIFFNESS SENSITIVITY
 ===============================================================================
-Base RMS: 4.089580690745022e+01
-stiffness_k          class=coupled        S=-5.1032622937e-02 Sfine=-5.1032623060e-02 conv=2.398612e-09 max_dRMS=1.026755e-03
-flexible_damping     class=coupled        S=-9.4064777019e-02 Sfine=-9.4064777014e-02 conv=5.201044e-11 max_dRMS=1.886752e-03
-acs_freq_hz          class=decoupled_zero S=+6.3851156179e-13 Sfine=+4.2538480012e-12 conv=N/A_ZERO max_dRMS=5.299212e-14
-acs_zeta             class=decoupled_zero S=+1.0916955047e-12 Sfine=-2.1254761286e-12 conv=N/A_ZERO max_dRMS=4.725854e-14
-kp                   class=coupled        S=-1.1268266388e-02 Sfine=-1.1268266392e-02 conv=3.781492e-10 max_dRMS=2.254276e-04
-kd                   class=coupled        S=-9.5992057084e-01 Sfine=-9.5992060163e-01 conv=3.207343e-08 max_dRMS=1.957447e-02
-bpf_rise_hz          class=coupled        S=-3.3278919780e-04 Sfine=-3.3278920254e-04 conv=1.424860e-08 max_dRMS=6.745366e-06
-bpf_rolloff_hz       class=coupled        S=+9.4116239921e-01 Sfine=+9.4116239921e-01 conv=5.627423e-12 max_dRMS=1.885084e-02
-[PASS] Six coupled sensitivities are nonzero and Richardson-converged
-       measured: {'stiffness_k': {'sensitivity': -0.051032622937492625, 'convergence_relative_error': 2.398611541132313e-09}, 'flexible_damping': {'sensitivity': -0.09406477701904277, 'convergence_relative_error': 5.2010439706737575e-11}, 'kp': {'sensitivity': -0.011268266387948393, 'convergence_relative_error': 3.7814923154900387e-10}, 'kd': {'sensitivity': -0.9599205708373024, 'convergence_relative_error': 3.207342926331927e-08}, 'bpf_rise_hz': {'sensitivity': -0.00033278919780001416, 'convergence_relative_error': 1.4248601932777184e-08}, 'bpf_rolloff_hz': {'sensitivity': 0.9411623992052487, 'convergence_relative_error': 5.627423007386091e-12}}
-       criterion: |S| > 1.000e-06 and Richardson relative difference <= 5.000e-03
-[PASS] ACS frequency and damping sensitivities are numerically zero
-       measured: {'acs_freq_hz': {'sensitivity': 6.385115617911094e-13, 'maximum_perturbed_rms_relative_change': 5.299211601259548e-14}, 'acs_zeta': {'sensitivity': 1.0916955047403547e-12, 'maximum_perturbed_rms_relative_change': 4.725854280467531e-14}}
-       criterion: |S| <= 1.000e-09 and maximum perturbed RMS change <= 1.000e-11
-[PASS] Coupled structural and control sensitivity signs
-       measured: {'stiffness_k': -0.051032622937492625, 'flexible_damping': -0.09406477701904277, 'kp': -0.011268266387948393, 'kd': -0.9599205708373024}
-       criterion: stiffness, flexible damping, Kp and Kd sensitivities are negative
-
-===============================================================================
-PYTHON LYAPUNOV AUDIT: 19 CASES
-===============================================================================
-[PASS] All 19 Python Lyapunov cases have valid variance and residual
-       measured: {'case_count': 19, 'all_variances_valid': True, 'maximum_balanced_backward_residual': 1.7518968844697043e-15}
-       criterion: 19 valid cases and maximum residual <= 1.000e-10
-
-===============================================================================
-OCTAVE CROSS-VALIDATION: 19 CASES
-===============================================================================
-Generated: generated/stage5_fix/stage5_fix_verify.m
---- Octave stdout ---
-OCTAVE_STAGE5_COMPLETED
-   4.089580690745021e+01
-   4.085431095685436e+01
-   4.093779687729952e+01
-   4.081909154840233e+01
-   4.097296716926394e+01
-   4.089580690744970e+01
-   4.089580690744858e+01
-   4.089580690744981e+01
-   4.089580690744982e+01
-   4.088659295471328e+01
-   4.090502595014112e+01
-   4.012547123350372e+01
-   4.169632047831875e+01
-   4.089553823832927e+01
-   4.089608276464418e+01
-   4.166445891626963e+01
-   4.012488641648240e+01
-   4.079296081708195e+01
-   4.100174274162418e+01
---- Octave stderr ---
-
-[PASS] Octave execution
-       measured: {'returncode': 0, 'completion_marker_found': True}
-       criterion: return code 0 and OCTAVE_STAGE5_COMPLETED marker
-[PASS] Octave reports no materially negative variance
-       measured: {'nominal': False, 'stiffness_k_p': False, 'stiffness_k_m': False, 'flexible_damping_p': False, 'flexible_damping_m': False, 'acs_freq_hz_p': False, 'acs_freq_hz_m': False, 'acs_zeta_p': False, 'acs_zeta_m': False, 'kp_p': False, 'kp_m': False, 'kd_p': False, 'kd_m': False, 'bpf_rise_hz_p': False, 'bpf_rise_hz_m': False, 'bpf_rolloff_hz_p': False, 'bpf_rolloff_hz_m': False, 'stiffness_plus_5pct': False, 'stiffness_minus_5pct': False}
-       criterion: all 19 negative-variance flags are zero
-[PASS] Python-Octave RMS agreement for all 19 cases
-       measured: {'maximum_relative_error': 3.4107858555803244e-16, 'worst_case': 'bpf_rolloff_hz_p'}
-       criterion: every relative RMS error <= 1.000e-08
-
-===============================================================================
-STAGE 5 FIXED GATE SUMMARY
-===============================================================================
-PASS  Structural matrix symmetry
-PASS  Stiffness rank 2 preserved
-PASS  Nominal system dimensions retained
-PASS  All nominal systems stable
-PASS  Closed-loop dominant mode agrees with literature 440 Hz
-PASS  Nominal BPF closed-loop three-route RMS consistency
-PASS  Nominal balanced Lyapunov residual
-PASS  Three-route consistency under plus/minus 5 percent stiffness
-PASS  Matrix-balance similarity invariance of RMS
-PASS  Rigid mode analytically decoupled from OPD and control
-PASS  PBH test confirms rigid mode is unobservable in OPD
-PASS  Six coupled sensitivities are nonzero and Richardson-converged
-PASS  ACS frequency and damping sensitivities are numerically zero
-PASS  Coupled structural and control sensitivity signs
-PASS  All 19 Python Lyapunov cases have valid variance and residual
-PASS  Octave execution
-PASS  Octave reports no materially negative variance
-PASS  Python-Octave RMS agreement for all 19 cases
-
-GATES_PASSED: 18/18
-METRICS_FILE: reports/stage5_metrics.json
-STAGE5_RESULT: PASS_SENSITIVITY_AND_CONDITIONING
+UNHANDLED_EXCEPTION
+STAGE6_RESULT: ERROR
 PHYSICAL_MODEL_FAILURE: NO
-ACS_ZERO_SENSITIVITY: CONFIRMED_BY_ANALYTIC_AND_PBH_DECOUPLING
-PAPER_NS_K_RECONCILIATION: DEFERRED_TO_STAGE6
-NEXT_AUTHORIZED_STAGE: STAGE6_FULL_ORDER_DISTURBANCE
+NEXT_AUTHORIZED_STAGE: NONE
+Traceback (most recent call last):
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 1205, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 967, in main
+    paper_sensitivity = paper_stiffness_sensitivity()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 328, in paper_stiffness_sensitivity
+    base_rms = open_loop_white_noise_rms(1.0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 309, in open_loop_white_noise_rms
+    s5.scaled_lyapunov_rms(
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 457, in scaled_lyapunov_rms
+    B = np.asarray(system["B"], dtype=float)
+                   ~~~~~~^^^^^
+KeyError: 'B'

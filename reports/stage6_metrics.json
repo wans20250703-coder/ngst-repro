@@ -1,0 +1,10 @@
+{
+  "stage": "6",
+  "suggested_filename": "run_stage6.py",
+  "status": "ERROR",
+  "physical_model_failure": false,
+  "next_authorized_stage": "NONE",
+  "exception_type": "KeyError",
+  "exception": "'B'",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage6.py\", line 1205, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage6.py\", line 967, in main\n    paper_sensitivity = paper_stiffness_sensitivity()\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage6.py\", line 328, in paper_stiffness_sensitivity\n    base_rms = open_loop_white_noise_rms(1.0)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage6.py\", line 309, in open_loop_white_noise_rms\n    s5.scaled_lyapunov_rms(\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage5.py\", line 457, in scaled_lyapunov_rms\n    B = np.asarray(system[\"B\"], dtype=float)\n                   ~~~~~~^^^^^\nKeyError: 'B'\n"
+}
