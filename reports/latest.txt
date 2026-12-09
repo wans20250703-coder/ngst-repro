@@ -1,17 +1,6 @@
-Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 1337, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 781, in main
-    lpf_ozd = augment_with_filter(ozw, lpf)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 494, in augment_with_filter
-    Bw = base_system["Bw"]
-         ~~~~~~~~~~~^^^^^^
-KeyError: 'Bw'
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 3B
+NGST REPRODUCTION: STAGE 3B FIXED
 ===============================================================================
 3DOF disturbance-filter augmentation and four-system validation
 reference_m usage: parameters only
@@ -25,18 +14,89 @@ Parameter source SHA-256: cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce
 [PASS] Stiffness rank 2 preserved
        measured: 2
        criterion: rank(K)=2 for one structural rigid mode before ACS stabilization
-UNHANDLED_EXCEPTION
-STAGE3B_RESULT: ERROR
-STAGE3_RESULT: OPEN
-NEXT_AUTHORIZED_STAGE: NONE
-Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 1337, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 781, in main
-    lpf_ozd = augment_with_filter(ozw, lpf)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 494, in augment_with_filter
-    Bw = base_system["Bw"]
-         ~~~~~~~~~~~^^^^^^
-KeyError: 'Bw'
+[PASS] Base and augmented state counts
+       measured: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
+       criterion: ozw=6, czw=7, LPF ozd=7, LPF czd=8, BPF ozd=8, BPF czd=9
+[PASS] Proper PD feedthrough retained
+       measured: {'computed': 0.51, 'expected': 0.51}
+       criterion: Dc = Kp + Kd/tau_d
+[PASS] LPF pole
+       measured: {'computed': [{'real': -628.3185307179587, 'imag': 0.0}], 'expected': [{'real': -628.3185307179587, 'imag': 0.0}], 'relative_error': 0.0}
+       criterion: relative pole error <= 1.000e-12
+[PASS] BPF poles
+       measured: {'computed': [{'real': -628.3185307179587, 'imag': 0.0}, {'real': -6.283185307179565, 'imag': 0.0}], 'expected': [{'real': -628.3185307179587, 'imag': 0.0}, {'real': -6.283185307179586, 'imag': 0.0}], 'relative_error': 3.392422043365898e-17}
+       criterion: relative pole error <= 1.000e-12
+[PASS] LPF analytic transfer function
+       measured: 1.281989920232969e-16
+       criterion: relative FRF error <= 1.000e-12
+[PASS] BPF analytic transfer function
+       measured: 2.079628570751276e-16
+       criterion: relative FRF error <= 1.000e-12
+[PASS] LPF low-pass asymptotes
+       measured: {'dc_magnitude': np.float64(1.0), 'cutoff_magnitude': np.float64(0.7071067811865476)}
+       criterion: LPF has unit DC gain and 1/sqrt(2) magnitude at 100 Hz
+[PASS] BPF band-pass asymptotes
+       measured: {'dc_magnitude': np.float64(0.0), '0.01Hz_magnitude': np.float64(0.009999499987499376), '10000Hz_magnitude': np.float64(0.009999499987499378)}
+       criterion: BPF suppresses DC and high frequency while passing the 1-100 Hz band
+[PASS] All base and augmented systems stable
+       measured: {'ozw': -0.9420721840708386, 'czw': -0.2638489922918093, 'lpf_ozd': -0.9420721840708386, 'lpf_czd': -0.2638489922918082, 'bpf_ozd': -0.9420721840708453, 'bpf_czd': -0.26384899229180314}
+       criterion: max real pole < -1.000e-10 for all systems
+[PASS] Augmented poles equal base poles plus filter poles
+       measured: {'lpf_ozd': 0.0, 'lpf_czd': 6.468922831505758e-16, 'bpf_ozd': 2.1560438244978096e-16, 'bpf_czd': 1.1424720502159207e-15}
+       criterion: relative pole-union error <= 1.000e-08
+[PASS] Closed-loop dominant mode near paper 440 Hz
+       measured: {'computed_hz': 441.7297674480913, 'literature_hz': 440.0, 'relative_error': 0.003931289654752974}
+       criterion: relative error <= 0.050
+[PASS] Filter cascade identities
+       measured: {'lpf_ozd': 8.802165273749167e-18, 'lpf_czd': 2.3149969592464696e-16, 'bpf_ozd': 1.0078787736093034e-17, 'bpf_czd': 3.7370542940180036e-16}
+       criterion: augmented d->z FRF equals filter*dynamics product within 1.000e-09
+[PASS] Analytic modal ozw transfer function
+       measured: 4.0143449365530334e-16
+       criterion: relative error <= 1.000e-09
+
+===============================================================================
+GNU OCTAVE CROSS-VALIDATION
+===============================================================================
+Generated: generated/stage3b/stage3b_verify.m
+--- Octave stdout ---
+OCTAVE_STAGE3B_COMPLETED
+--- Octave stderr ---
+
+[PASS] Octave execution
+       measured: {'returncode': 0, 'completion_marker': True}
+       criterion: return code 0 and completion marker present
+[PASS] Python-Octave poles for all systems
+       measured: {'ozw': 0.0, 'czw': 0.0, 'lpf_ozd': 0.0, 'lpf_czd': 0.0, 'bpf_ozd': 0.0, 'bpf_czd': 0.0}
+       criterion: relative pole error <= 1.000e-08
+[PASS] Python-Octave FRFs for all systems
+       measured: {'ozw': 0.0, 'czw': 2.4726291513253533e-17, 'lpf_ozd': 0.0, 'lpf_czd': 1.621689352757748e-16, 'bpf_ozd': 0.0, 'bpf_czd': 1.095117695535651e-16}
+       criterion: relative FRF error <= 1.000e-07
+
+===============================================================================
+STAGE 3B GATE SUMMARY
+===============================================================================
+PASS  Structural matrix symmetry
+PASS  Stiffness rank 2 preserved
+PASS  Base and augmented state counts
+PASS  Proper PD feedthrough retained
+PASS  LPF pole
+PASS  BPF poles
+PASS  LPF analytic transfer function
+PASS  BPF analytic transfer function
+PASS  LPF low-pass asymptotes
+PASS  BPF band-pass asymptotes
+PASS  All base and augmented systems stable
+PASS  Augmented poles equal base poles plus filter poles
+PASS  Closed-loop dominant mode near paper 440 Hz
+PASS  Filter cascade identities
+PASS  Analytic modal ozw transfer function
+PASS  Octave execution
+PASS  Python-Octave poles for all systems
+PASS  Python-Octave FRFs for all systems
+
+GATES_PASSED: 18/18
+METRICS_FILE: reports/stage3b_metrics.json
+FINAL_ACCEPTANCE_CRITERION_RELATIVE_ERROR: 0.050000
+STAGE3B_RESULT: PASS_DISTURBANCE_AUGMENTED
+STAGE3_RESULT: PASS_PAPER_VALIDATED
+NEXT_AUTHORIZED_STAGE: STAGE4_TIME_FREQ_LYAPUNOV
