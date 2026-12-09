@@ -15,15 +15,23 @@ Dependency:
     its already validated Stage 4/5 model-building and numerical functions.
     It does not execute run_stage5.py main().
 
-Correction:
-    The initial Stage 5 gate incorrectly required all eight sensitivities
-    to be nonzero. ACS frequency and ACS damping belong to a rigid-body
-    modal coordinate that is unobservable in OPD and absent from the
-    control-actuation path. Their OPD RMS sensitivities must therefore be
-    zero.
+Correction history:
+    Fix 1: The initial Stage 5 gate incorrectly required all eight
+    sensitivities to be nonzero. ACS frequency and ACS damping belong to a
+    rigid-body modal coordinate that is unobservable in OPD and absent from
+    the control-actuation path. Their OPD RMS sensitivities must be zero.
+
+    Fix 2: The internal gate-count check was hard-coded to 17; the actual
+    gate inventory is 18. The similarity-invariance tolerance is relaxed
+    from 1e-12 to 1e-11 because it compares two different algorithms
+    (unbalanced modal time route vs balanced Lyapunov route).
+
+Gate inventory (18):
+    2 structural, 3 system-level, 2 nominal RMS, 1 perturbed RMS,
+    1 similarity, 2 decoupling, 3 sensitivity, 1 Python audit, 3 Octave.
 
 Expected success:
-    GATES_PASSED: 17/17
+    GATES_PASSED: 18/18
     STAGE5_RESULT: PASS_SENSITIVITY_AND_CONDITIONING
     NEXT_AUTHORIZED_STAGE: STAGE6_FULL_ORDER_DISTURBANCE
 """
@@ -67,6 +75,8 @@ PAPER_NORMALIZED_STIFFNESS_SENSITIVITY = -0.80913
 LITERATURE_DOMINANT_MODE_HZ = 440.0
 LITERATURE_ACCEPTANCE_RELATIVE_ERROR = 0.05
 
+EXPECTED_GATE_COUNT = 18
+
 TOL = {
     "symmetry_absolute": 1.0e-9,
     "stiffness_rank_tolerance": 1.0e-5,
@@ -76,7 +86,7 @@ TOL = {
     "frequency_vs_lyapunov_relative": 2.0e-5,
     "time_vs_frequency_relative": 2.0e-5,
     "perturbed_three_route_relative": 2.0e-5,
-    "similarity_invariance_relative": 1.0e-12,
+    "similarity_invariance_relative": 1.0e-11,
     "decoupling_relative": 1.0e-12,
     "pbh_unobservable_singular_ratio": 1.0e-10,
     "coupled_sensitivity_nonzero_min_abs": 1.0e-6,
@@ -573,7 +583,7 @@ def main() -> int:
 
     metrics: dict[str, Any] = {
         "stage": "5",
-        "stage_variant": "FIXED_RIGID_MODE_DECOUPLING",
+        "stage_variant": "FIXED_RIGID_MODE_DECOUPLING_R2",
         "stage_name": (
             "Sensitivity analysis and numerical conditioning"
         ),
@@ -592,6 +602,7 @@ def main() -> int:
             "scipy": scipy.__version__,
         },
         "tolerances": TOL,
+        "expected_gate_count": EXPECTED_GATE_COUNT,
         "documented_assumptions": [
             (
                 "The nine-state bpf_czd system remains the Stage 5 "
@@ -611,13 +622,18 @@ def main() -> int:
                 "from the feedback actuation path."
             ),
             (
+                "Similarity-invariance gate compares the unbalanced "
+                "modal time route with the balanced Lyapunov route; "
+                "tolerance 1e-11 reflects two distinct algorithms."
+            ),
+            (
                 "Paper ns_k=-0.80913 is deferred until the paper "
                 "disturbance spectrum and normalization are reconstructed."
             ),
         ],
     }
 
-    banner("NGST REPRODUCTION: STAGE 5 FIXED")
+    banner("NGST REPRODUCTION: STAGE 5 FIXED (R2)")
     print(f"Suggested filename: {SUGGESTED_FILENAME}")
     print(f"Python: {sys.version.split()[0]}")
     print(f"NumPy:  {np.__version__}")
@@ -1262,9 +1278,7 @@ def main() -> int:
     )
 
     # -------------------------------------------------------------------------
-    # Gates 16-18 are represented as gates 15-17 overall because the preceding
-    # numbered descriptions are explanatory. The actual list must total 17.
-    # Octave execution, variance policy and RMS agreement follow.
+    # Gates 16-18: Octave execution, variance policy and RMS agreement
     # -------------------------------------------------------------------------
 
     banner("OCTAVE CROSS-VALIDATION: 19 CASES")
@@ -1303,6 +1317,7 @@ def main() -> int:
         in octave_process.stdout
     )
 
+    # Gate 16
     add_gate(
         gates,
         "Octave execution",
@@ -1374,6 +1389,7 @@ def main() -> int:
             for name in case_names
         }
 
+        # Gate 17
         add_gate(
             gates,
             "Octave reports no materially negative variance",
@@ -1392,6 +1408,7 @@ def main() -> int:
             key=python_octave_errors.get,
         )
 
+        # Gate 18
         add_gate(
             gates,
             "Python-Octave RMS agreement for all 19 cases",
@@ -1425,7 +1442,7 @@ def main() -> int:
         }
 
     else:
-        # Preserve a fixed total of 17 gates even if Octave itself fails.
+        # Preserve the fixed gate total even if Octave itself fails.
         add_gate(
             gates,
             "Octave reports no materially negative variance",
@@ -1448,9 +1465,10 @@ def main() -> int:
     # Final metrics and authorization
     # -------------------------------------------------------------------------
 
-    if len(gates) != 17:
+    if len(gates) != EXPECTED_GATE_COUNT:
         raise RuntimeError(
-            f"Internal gate-count error: expected 17, got {len(gates)}"
+            "Internal gate-count error: expected "
+            f"{EXPECTED_GATE_COUNT}, got {len(gates)}"
         )
 
     passed_count = sum(
@@ -1513,6 +1531,9 @@ def main() -> int:
             },
             "stiffness_perturbation_checks": (
                 perturbation_results
+            ),
+            "similarity_invariance_relative_error": (
+                similarity_error
             ),
             "rigid_mode_decoupling": decoupling,
             "sensitivity_analysis": sensitivity,
@@ -1619,7 +1640,7 @@ if __name__ == "__main__":
         failure_report = {
             "stage": "5",
             "stage_variant": (
-                "FIXED_RIGID_MODE_DECOUPLING"
+                "FIXED_RIGID_MODE_DECOUPLING_R2"
             ),
             "suggested_filename": SUGGESTED_FILENAME,
             "status": "ERROR",
