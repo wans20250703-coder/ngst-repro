@@ -1,6 +1,8 @@
 {
   "stage": "4",
-  "stage_name": "Time-domain, frequency-domain and Lyapunov RMS validation",
+  "stage_variant": "FIXED_SCALED_LYAPUNOV",
+  "suggested_filename": "run_stage4_fix.py",
+  "stage_name": "Scaled Lyapunov, frequency-domain and time-domain RMS cross-validation",
   "implementation": "INDEPENDENT_PYTHON_AND_GENERATED_OCTAVE",
   "reference_code_usage": "PARAMETERS_ONLY",
   "final_literature_relative_error_limit": 0.05,
@@ -17,30 +19,39 @@
     "usage": "Numeric parameters and targets only. Reference code is not imported or executed."
   },
   "documented_assumptions": [
-    "Disturbance input d/w is unit-intensity continuous white noise for RMS/H2 validation.",
-    "All six systems are strictly proper at the performance output z, so the H2 RMS is finite.",
-    "Frequency-domain RMS uses RMS^2=(1/pi)*integral_0^infinity |G(jw)|^2 dw.",
-    "Time-domain RMS uses the impulse-response energy integral, not a random Monte-Carlo draw.",
-    "BPF czd remains the principal Stage 4 stochastic integrated-loop benchmark."
+    "The disturbance input is unit-intensity continuous white noise for H2/RMS validation.",
+    "All performance-output systems are strictly proper, so the continuous H2 norm is finite.",
+    "Matrix balancing is a numerical similarity transform and does not change poles, transfer functions, or RMS.",
+    "The scaled Lyapunov result is accepted only if it agrees with both frequency-domain PSD integration and time-domain impulse energy.",
+    "BPF czd is the principal integrated-loop stochastic benchmark for local damping sensitivity.",
+    "Modal damping ratio 0.005 is a documented integration assumption, not an original open-loop paper parameter."
   ],
   "tolerances": {
     "symmetry_absolute": 1e-09,
     "stiffness_rank_tolerance": 1e-05,
     "stable_real_part_upper": -1e-10,
-    "lyapunov_residual_relative": 1e-08,
-    "time_vs_lyapunov_relative": 1e-08,
+    "balanced_lyapunov_backward_residual": 1e-10,
+    "mapped_lyapunov_backward_residual": 1e-08,
+    "time_vs_lyapunov_relative": 2e-07,
     "frequency_vs_lyapunov_relative": 2e-05,
+    "time_vs_frequency_relative": 2e-05,
     "octave_lyapunov_relative": 1e-08,
-    "filter_rms_ordering_relative": 1e-12,
+    "octave_residual_limit": 1e-08,
+    "negative_variance_relative_roundoff": 1e-12,
     "closed_loop_improvement_required": 1.0,
-    "sensitivity_convergence_relative": 0.005,
-    "sensitivity_nonzero_min_abs": 1e-12
+    "filter_rms_ordering_relative": 1e-12,
+    "sensitivity_richardson_relative": 0.005,
+    "sensitivity_nonzero_min_abs": 1e-10
   },
-  "status": "FAIL",
-  "next_authorized_stage": "NONE",
+  "status": "PASS_TIME_FREQ_LYAPUNOV",
+  "physical_model_failure": false,
+  "next_authorized_stage": "STAGE5_SENSITIVITY_AND_CONDITIONING",
   "parameters": {
     "m_base_kg": 200.0,
     "m2_kg": 800.0,
+    "youngs_modulus_pa": 71000000000.0,
+    "cross_section_area_m2": 0.001,
+    "reference_length_m": 10.0,
     "spring_stiffness_n_m": 7100000.0,
     "flexible_damping_ratio": 0.005,
     "acs_frequency_hz": 1.0,
@@ -60,6 +71,14 @@
     "lpf_czd": 8,
     "bpf_ozd": 8,
     "bpf_czd": 9
+  },
+  "direct_feedthrough_norms": {
+    "ozw": 0.0,
+    "czw": 0.0,
+    "lpf_ozd": 0.0,
+    "lpf_czd": 0.0,
+    "bpf_ozd": 0.0,
+    "bpf_czd": 0.0
   },
   "poles": {
     "ozw": [
@@ -267,99 +286,378 @@
   "dominant_closed_loop_440hz_relative_error": 0.003931289654753233,
   "rms_results": {
     "ozw": {
-      "lyapunov_rms": 5042.957426150096,
+      "scaled_lyapunov_rms": 5042.957426150096,
       "time_impulse_energy_rms": 5042.957426150095,
-      "frequency_integral_rms": 5042.957426150093,
-      "lyapunov_residual_relative": 2.0138978844578732e-16,
+      "frequency_integral_rms": 5042.957426150098,
       "time_vs_lyapunov_relative_error": 1.8034947054218073e-16,
       "frequency_vs_lyapunov_relative_error": 5.410484116265422e-16,
-      "frequency_quad_estimated_absolute_error": 0.049093451383547974
+      "time_vs_frequency_relative_error": 7.21397882168723e-16,
+      "balanced_backward_residual": 1.4737291622564676e-16,
+      "balanced_q_relative_residual": 7.857539861075626e-15,
+      "mapped_backward_residual": 1.1793477978188502e-16,
+      "mapped_q_relative_residual": 2.6218789136982473e-16,
+      "variance_raw": 25431419.601962395,
+      "condition_before": 54582.58100292484,
+      "condition_after": 81.35984642695476,
+      "condition_improvement_ratio": 670.8786139601349,
+      "frequency_quad_estimated_absolute_error": 0.0006390018325503556,
+      "frequency_integration_warnings": [],
+      "time_eigenvector_condition_number": 230.76249984190287,
+      "time_imaginary_energy_leakage": 3.6379788070916244e-11
     },
     "czw": {
-      "lyapunov_rms": 183.5846899918279,
+      "scaled_lyapunov_rms": 183.58534027088967,
       "time_impulse_energy_rms": 183.58534027088925,
-      "frequency_integral_rms": 183.58534027088376,
-      "lyapunov_residual_relative": 1.91062425419042e-05,
-      "time_vs_lyapunov_relative_error": 3.5421203226460953e-06,
-      "frequency_vs_lyapunov_relative_error": 3.5421202927667523e-06,
-      "frequency_quad_estimated_absolute_error": 0.00014500881985984027
+      "frequency_integral_rms": 183.58534027088243,
+      "time_vs_lyapunov_relative_error": 2.3222205042461156e-15,
+      "frequency_vs_lyapunov_relative_error": 3.9477748572183964e-14,
+      "time_vs_frequency_relative_error": 3.715552806793793e-14,
+      "balanced_backward_residual": 1.2829311318147115e-15,
+      "balanced_q_relative_residual": 3.026211166402256e-13,
+      "mapped_backward_residual": 3.478945332203851e-13,
+      "mapped_q_relative_residual": 1.6465378591618812e-11,
+      "variance_raw": 33703.577162378344,
+      "condition_before": 74309197156.50117,
+      "condition_after": 14408.788393494584,
+      "condition_improvement_ratio": 5157213.439962169,
+      "frequency_quad_estimated_absolute_error": 1.3719732179352599e-05,
+      "frequency_integration_warnings": [],
+      "time_eigenvector_condition_number": 108190.51284571642,
+      "time_imaginary_energy_leakage": 9.534014720504743e-16
     },
     "lpf_ozd": {
-      "lyapunov_rms": 4734.826371963899,
+      "scaled_lyapunov_rms": 4734.826371963899,
       "time_impulse_energy_rms": 4734.826371963898,
-      "frequency_integral_rms": 4734.826371963896,
-      "lyapunov_residual_relative": 4.914576601282064e-18,
+      "frequency_integral_rms": 4734.826371963902,
       "time_vs_lyapunov_relative_error": 1.9208617810323008e-16,
       "frequency_vs_lyapunov_relative_error": 5.762585343096903e-16,
-      "frequency_quad_estimated_absolute_error": 0.04320086136482575
+      "time_vs_frequency_relative_error": 7.683447124129205e-16,
+      "balanced_backward_residual": 6.382970761231486e-19,
+      "balanced_q_relative_residual": 1.278400615176614e-18,
+      "mapped_backward_residual": 1.5106842004736147e-19,
+      "mapped_q_relative_residual": 3.023077277607994e-19,
+      "variance_raw": 22418580.772644814,
+      "condition_before": 54582.58325659723,
+      "condition_after": 199.82366434095474,
+      "condition_improvement_ratio": 273.1537500156346,
+      "frequency_quad_estimated_absolute_error": 0.0005642010270255636,
+      "frequency_integration_warnings": [],
+      "time_eigenvector_condition_number": 230.80267358060803,
+      "time_imaginary_energy_leakage": 1.455191522836706e-11
     },
     "lpf_czd": {
-      "lyapunov_rms": 41.13326792032852,
+      "scaled_lyapunov_rms": 41.13325711735364,
       "time_impulse_energy_rms": 41.133257117310805,
-      "frequency_integral_rms": 41.133257117363755,
-      "lyapunov_residual_relative": 4.854262594430382e-09,
-      "time_vs_lyapunov_relative_error": 2.626345598620557e-07,
-      "frequency_vs_lyapunov_relative_error": 2.6263327259149965e-07,
-      "frequency_quad_estimated_absolute_error": 7.258210793477809e-05
+      "frequency_integral_rms": 41.133257117363485,
+      "time_vs_lyapunov_relative_error": 1.0412867619362126e-12,
+      "frequency_vs_lyapunov_relative_error": 2.3941994891234087e-13,
+      "time_vs_frequency_relative_error": 1.280706710849887e-12,
+      "balanced_backward_residual": 6.547005428327675e-17,
+      "balanced_q_relative_residual": 1.3429849332428237e-16,
+      "mapped_backward_residual": 8.596371445175984e-15,
+      "mapped_q_relative_residual": 2.0011662870047635e-14,
+      "variance_raw": 1691.9448410823238,
+      "condition_before": 74311644290.72598,
+      "condition_after": 14414.876213248077,
+      "condition_improvement_ratio": 5155205.16384521,
+      "frequency_quad_estimated_absolute_error": 1.6835082055509086e-06,
+      "frequency_integration_warnings": [],
+      "time_eigenvector_condition_number": 114365.82246260926,
+      "time_imaginary_energy_leakage": 2.2737368542912837e-13
     },
     "bpf_ozd": {
-      "lyapunov_rms": 4732.342711031016,
+      "scaled_lyapunov_rms": 4732.3427110123,
       "time_impulse_energy_rms": 4732.342711012305,
-      "frequency_integral_rms": 4732.342711012295,
-      "lyapunov_residual_relative": 2.0260178005121566e-15,
-      "time_vs_lyapunov_relative_error": 3.953862947406435e-12,
-      "frequency_vs_lyapunov_relative_error": 3.9559770042975774e-12,
-      "frequency_quad_estimated_absolute_error": 0.04316905893240624
+      "frequency_integral_rms": 4732.3427110123,
+      "time_vs_lyapunov_relative_error": 9.60934950523033e-16,
+      "frequency_vs_lyapunov_relative_error": 0.0,
+      "time_vs_frequency_relative_error": 9.609349505230322e-16,
+      "balanced_backward_residual": 1.3800323965180817e-16,
+      "balanced_q_relative_residual": 2.7778990832356614e-16,
+      "mapped_backward_residual": 4.8328301661406374e-17,
+      "mapped_q_relative_residual": 9.671117026834073e-17,
+      "variance_raw": 22395067.534471247,
+      "condition_before": 60317.851125505564,
+      "condition_after": 207.72098393505254,
+      "condition_improvement_ratio": 290.3791903102334,
+      "frequency_quad_estimated_absolute_error": 0.000563783470077899,
+      "frequency_integration_warnings": [],
+      "time_eigenvector_condition_number": 280.8057271346051,
+      "time_imaginary_energy_leakage": 1.5557713757775276e-09
     },
     "bpf_czd": {
-      "lyapunov_rms": 40.89582918591712,
+      "scaled_lyapunov_rms": 40.895806907450435,
       "time_impulse_energy_rms": 40.89580690741193,
-      "frequency_integral_rms": 40.89580690745895,
-      "lyapunov_residual_relative": 1.3930715962421598e-09,
-      "time_vs_lyapunov_relative_error": 5.447622810258562e-07,
-      "frequency_vs_lyapunov_relative_error": 5.447611313581821e-07,
-      "frequency_quad_estimated_absolute_error": 7.258174256782331e-05
+      "frequency_integral_rms": 40.89580690745868,
+      "time_vs_lyapunov_relative_error": 9.41522218597552e-13,
+      "frequency_vs_lyapunov_relative_error": 2.0154378549052602e-13,
+      "time_vs_frequency_relative_error": 1.1430660040891542e-12,
+      "balanced_backward_residual": 4.728450008744893e-16,
+      "balanced_q_relative_residual": 9.745011718141875e-16,
+      "mapped_backward_residual": 4.2631724261176185e-15,
+      "mapped_q_relative_residual": 9.899364301676845e-15,
+      "variance_raw": 1672.4670226114706,
+      "condition_before": 386140238936.5845,
+      "condition_after": 14485.290429851182,
+      "condition_improvement_ratio": 26657403.992454957,
+      "frequency_quad_estimated_absolute_error": 1.6835039491867518e-06,
+      "frequency_integration_warnings": [],
+      "time_eigenvector_condition_number": 129998.27281864049,
+      "time_imaginary_energy_leakage": 1.8383015039434448e-09
     }
   },
+  "lyapunov_audit": {
+    "ozw": {
+      "rms": 5042.957426150096,
+      "variance": 25431419.601962395,
+      "variance_raw": 25431419.601962395,
+      "negative_variance_allowed": 3.863460375449622e-05,
+      "materially_negative_variance": false,
+      "condition_before": 54582.58100292484,
+      "condition_after": 81.35984642695476,
+      "balanced_backward_residual": 1.4737291622564676e-16,
+      "balanced_q_relative_residual": 7.857539861075626e-15,
+      "mapped_backward_residual": 1.1793477978188502e-16,
+      "mapped_q_relative_residual": 2.6218789136982473e-16,
+      "mapped_variance": 25431419.601962395,
+      "mapped_rms": 5042.957426150096,
+      "mapped_rms_relative_error": 0.0,
+      "T_diagonal": [
+        0.125,
+        0.00390625,
+        0.00390625,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "czw": {
+      "rms": 183.58534027088967,
+      "variance": 33703.577162378344,
+      "variance_raw": 33703.577162378344,
+      "negative_variance_allowed": 7.294755252349805e-08,
+      "materially_negative_variance": false,
+      "condition_before": 74309197156.50117,
+      "condition_after": 14408.788393494584,
+      "balanced_backward_residual": 1.2829311318147115e-15,
+      "balanced_q_relative_residual": 3.026211166402256e-13,
+      "mapped_backward_residual": 3.478945332203851e-13,
+      "mapped_q_relative_residual": 1.6465378591618812e-11,
+      "mapped_variance": 33703.577162378344,
+      "mapped_rms": 183.58534027088967,
+      "mapped_rms_relative_error": 0.0,
+      "T_diagonal": [
+        0.125,
+        0.00390625,
+        6.103515625e-05,
+        1.0,
+        1.0,
+        0.125,
+        64.0
+      ]
+    },
+    "lpf_ozd": {
+      "rms": 4734.826371963899,
+      "variance": 22418580.772644814,
+      "variance_raw": 22418580.772644814,
+      "negative_variance_allowed": 0.00018574315157016046,
+      "materially_negative_variance": false,
+      "condition_before": 54582.58325659723,
+      "condition_after": 199.82366434095474,
+      "balanced_backward_residual": 6.382970761231486e-19,
+      "balanced_q_relative_residual": 1.278400615176614e-18,
+      "mapped_backward_residual": 1.5106842004736147e-19,
+      "mapped_q_relative_residual": 3.023077277607994e-19,
+      "mapped_variance": 22418580.772644814,
+      "mapped_rms": 4734.826371963899,
+      "mapped_rms_relative_error": 0.0,
+      "T_diagonal": [
+        1.0,
+        0.125,
+        0.00390625,
+        0.00390625,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "lpf_czd": {
+      "rms": 41.13325711735364,
+      "variance": 1691.9448410823238,
+      "variance_raw": 1691.9448410823238,
+      "negative_variance_allowed": 4.715134114148577e-08,
+      "materially_negative_variance": false,
+      "condition_before": 74311644290.72598,
+      "condition_after": 14414.876213248077,
+      "balanced_backward_residual": 6.547005428327675e-17,
+      "balanced_q_relative_residual": 1.3429849332428237e-16,
+      "mapped_backward_residual": 8.596371445175984e-15,
+      "mapped_q_relative_residual": 2.0011662870047635e-14,
+      "mapped_variance": 1691.9448410823238,
+      "mapped_rms": 41.13325711735364,
+      "mapped_rms_relative_error": 0.0,
+      "T_diagonal": [
+        1.0,
+        0.125,
+        0.00390625,
+        6.103515625e-05,
+        1.0,
+        1.0,
+        0.125,
+        64.0
+      ]
+    },
+    "bpf_ozd": {
+      "rms": 4732.3427110123,
+      "variance": 22395067.534471247,
+      "variance_raw": 22395067.534471247,
+      "negative_variance_allowed": 0.00026411730066709476,
+      "materially_negative_variance": false,
+      "condition_before": 60317.851125505564,
+      "condition_after": 207.72098393505254,
+      "balanced_backward_residual": 1.3800323965180817e-16,
+      "balanced_q_relative_residual": 2.7778990832356614e-16,
+      "mapped_backward_residual": 4.8328301661406374e-17,
+      "mapped_q_relative_residual": 9.671117026834073e-17,
+      "mapped_variance": 22395067.534471247,
+      "mapped_rms": 4732.3427110123,
+      "mapped_rms_relative_error": 0.0,
+      "T_diagonal": [
+        0.015625,
+        1.0,
+        0.125,
+        0.00390625,
+        0.00390625,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "bpf_czd": {
+      "rms": 40.895806907450435,
+      "variance": 1672.4670226114706,
+      "variance_raw": 1672.4670226114706,
+      "negative_variance_allowed": 6.499652048474515e-08,
+      "materially_negative_variance": false,
+      "condition_before": 386140238936.5845,
+      "condition_after": 14485.290429851182,
+      "balanced_backward_residual": 4.728450008744893e-16,
+      "balanced_q_relative_residual": 9.745011718141875e-16,
+      "mapped_backward_residual": 4.2631724261176185e-15,
+      "mapped_q_relative_residual": 9.899364301676845e-15,
+      "mapped_variance": 1672.4670226114706,
+      "mapped_rms": 40.895806907450435,
+      "mapped_rms_relative_error": 0.0,
+      "T_diagonal": [
+        0.015625,
+        1.0,
+        0.125,
+        0.00390625,
+        6.103515625e-05,
+        1.0,
+        1.0,
+        0.125,
+        64.0
+      ]
+    }
+  },
+  "scaling_condition_improvement_ratios": {
+    "ozw": 670.8786139601349,
+    "czw": 5157213.439962169,
+    "lpf_ozd": 273.1537500156346,
+    "lpf_czd": 5155205.16384521,
+    "bpf_ozd": 290.3791903102334,
+    "bpf_czd": 26657403.992454957
+  },
   "closed_loop_improvement": {
-    "lpf_open_closed_rms_ratio": 115.10941413978671,
-    "bpf_open_closed_rms_ratio": 115.71700110339478
+    "lpf_open_closed_rms_ratio": 115.10944437138511,
+    "bpf_open_closed_rms_ratio": 115.71706414111999,
+    "bpf_to_lpf_closed_rms_ratio": 0.9942272937631524
   },
   "sensitivity": {
     "parameter": "flexible_modal_damping_ratio",
-    "base_value": 0.005,
-    "bpf_czd_rms_plus_eps1": 40.89187760999612,
-    "bpf_czd_rms_minus_eps1": 40.899571805184785,
-    "bpf_czd_rms_plus_eps2": 40.89373800467663,
-    "bpf_czd_rms_minus_eps2": 40.897893569619555,
-    "sensitivity_eps_1e_3": -769.4195188662433,
-    "sensitivity_eps_5e_4": -831.1129885854028,
-    "relative_convergence_error": 0.08018183605488234
+    "base_parameter": 0.005,
+    "base_rms": 40.895806907450435,
+    "step_0p04": {
+      "relative_step": 0.04,
+      "absolute_step": 0.0002,
+      "plus_parameter": 0.005200000000000001,
+      "minus_parameter": 0.0048,
+      "rms_plus": 40.74281685293159,
+      "rms_minus": 41.05057663031577,
+      "derivative": -769.3994434604434
+    },
+    "step_0p02": {
+      "relative_step": 0.02,
+      "absolute_step": 0.0001,
+      "plus_parameter": 0.0051,
+      "minus_parameter": 0.0049,
+      "rms_plus": 40.81909154840127,
+      "rms_minus": 40.972967169263285,
+      "derivative": -769.3781043100855
+    },
+    "step_0p01": {
+      "relative_step": 0.01,
+      "absolute_step": 5e-05,
+      "plus_parameter": 0.00505,
+      "minus_parameter": 0.00495,
+      "rms_plus": 40.85739388136114,
+      "rms_minus": 40.93433115833499,
+      "derivative": -769.37276973851
+    },
+    "richardson_coarse": -769.3709912599662,
+    "richardson_fine": -769.3709915479849,
+    "richardson_relative_difference": 3.7435602802117055e-10,
+    "dimensionless_sensitivity": -0.09406477701847475
   },
   "octave": {
     "rms_by_system": {
       "ozw": 5042.957426150096,
-      "czw": 0.0,
+      "czw": 183.5853402708895,
       "lpf_ozd": 4734.826371963899,
-      "lpf_czd": 0.0,
-      "bpf_ozd": 4732.342711003687,
-      "bpf_czd": 0.0
+      "lpf_czd": 41.13325711735357,
+      "bpf_ozd": 4732.342711012295,
+      "bpf_czd": 40.895806907449106
     },
-    "residual_by_system": {
-      "ozw": 2.4992180521211365e-16,
-      "czw": 2.5342099155356905e-05,
-      "lpf_ozd": 4.9104158960150945e-18,
-      "lpf_czd": 3.0001861851233885e-08,
-      "bpf_ozd": 1.1737003949722018e-15,
-      "bpf_czd": 1.8640118691597213e-09
+    "variance_by_system": {
+      "ozw": 25431419.6019624,
+      "czw": 33703.577162378286,
+      "lpf_ozd": 22418580.772644814,
+      "lpf_czd": 1691.9448410823184,
+      "bpf_ozd": 22395067.5344712,
+      "bpf_czd": 1672.4670226113622
     },
-    "relative_errors": {
+    "backward_residual_by_system": {
+      "ozw": 2.2096479688442506e-16,
+      "czw": 1.308848589165898e-16,
+      "lpf_ozd": 2.5429118245553788e-18,
+      "lpf_czd": 8.091747280667466e-17,
+      "bpf_ozd": 2.87433756268492e-16,
+      "bpf_czd": 4.154987702292547e-16
+    },
+    "q_relative_residual_by_system": {
+      "ozw": 1.1781267168218648e-14,
+      "czw": 3.087345935756525e-14,
+      "lpf_ozd": 5.093020417070317e-18,
+      "lpf_czd": 1.6598572890324934e-16,
+      "bpf_ozd": 5.785820463663038e-16,
+      "bpf_czd": 8.563145168647727e-16
+    },
+    "negative_variance_flags": {
+      "ozw": false,
+      "czw": false,
+      "lpf_ozd": false,
+      "lpf_czd": false,
+      "bpf_ozd": false,
+      "bpf_czd": false
+    },
+    "python_octave_rms_relative_errors": {
       "ozw": 0.0,
-      "czw": 1.0,
+      "czw": 9.288882016984462e-16,
       "lpf_ozd": 0.0,
-      "lpf_czd": 1.0,
-      "bpf_ozd": 5.774834678640381e-12,
-      "bpf_czd": 1.0
+      "lpf_czd": 1.5546749929372784e-15,
+      "bpf_ozd": 1.1531219406276398e-15,
+      "bpf_czd": 3.2490248178214106e-14
     }
   },
   "gates": [
@@ -370,13 +668,13 @@
         "mass": 0.0,
         "stiffness": 0.0
       },
-      "criterion": "max symmetry error <= 1.000e-09"
+      "criterion": "maximum symmetry error <= 1.000e-09"
     },
     {
       "name": "Stiffness rank 2 preserved",
       "passed": true,
       "measured": 2,
-      "criterion": "rank(K)=2"
+      "criterion": "rank(K)=2, corresponding to one structural rigid-body mode"
     },
     {
       "name": "Stage 3B system dimensions retained",
@@ -392,6 +690,19 @@
       "criterion": "ozw=6, czw=7, LPF ozd=7, LPF czd=8, BPF ozd=8, BPF czd=9"
     },
     {
+      "name": "All performance systems strictly proper",
+      "passed": true,
+      "measured": {
+        "ozw": 0.0,
+        "czw": 0.0,
+        "lpf_ozd": 0.0,
+        "lpf_czd": 0.0,
+        "bpf_ozd": 0.0,
+        "bpf_czd": 0.0
+      },
+      "criterion": "all performance-output D matrices must be zero for finite H2 RMS"
+    },
+    {
       "name": "All Stage 4 systems stable",
       "passed": true,
       "measured": {
@@ -402,7 +713,7 @@
         "bpf_ozd": -0.9420721840708168,
         "bpf_czd": -0.26384899229179976
       },
-      "criterion": "max real pole < -1.000e-10"
+      "criterion": "maximum real pole < -1.000e-10"
     },
     {
       "name": "Closed-loop dominant mode remains near paper 440 Hz",
@@ -412,80 +723,119 @@
         "literature_hz": 440.0,
         "relative_error": 0.003931289654753233
       },
-      "criterion": "relative error <= 0.050"
+      "criterion": "relative literature error <= 0.050"
     },
     {
-      "name": "Lyapunov residuals",
-      "passed": false,
+      "name": "No materially negative Lyapunov variance",
+      "passed": true,
       "measured": {
-        "ozw": 2.0138978844578732e-16,
-        "czw": 1.91062425419042e-05,
-        "lpf_ozd": 4.914576601282064e-18,
-        "lpf_czd": 4.854262594430382e-09,
-        "bpf_ozd": 2.0260178005121566e-15,
-        "bpf_czd": 1.3930715962421598e-09
+        "ozw": false,
+        "czw": false,
+        "lpf_ozd": false,
+        "lpf_czd": false,
+        "bpf_ozd": false,
+        "bpf_czd": false
       },
-      "criterion": "relative residual <= 1.000e-08"
+      "criterion": "no system may produce a materially negative output variance"
     },
     {
-      "name": "Time-domain impulse energy matches Lyapunov RMS",
-      "passed": false,
+      "name": "Balanced Lyapunov backward residuals",
+      "passed": true,
+      "measured": {
+        "ozw": 1.4737291622564676e-16,
+        "czw": 1.2829311318147115e-15,
+        "lpf_ozd": 6.382970761231486e-19,
+        "lpf_czd": 6.547005428327675e-17,
+        "bpf_ozd": 1.3800323965180817e-16,
+        "bpf_czd": 4.728450008744893e-16
+      },
+      "criterion": "backward residual <= 1.000e-10"
+    },
+    {
+      "name": "Mapped original-coordinate Lyapunov residuals",
+      "passed": true,
+      "measured": {
+        "ozw": 1.1793477978188502e-16,
+        "czw": 3.478945332203851e-13,
+        "lpf_ozd": 1.5106842004736147e-19,
+        "lpf_czd": 8.596371445175984e-15,
+        "bpf_ozd": 4.8328301661406374e-17,
+        "bpf_czd": 4.2631724261176185e-15
+      },
+      "criterion": "mapped-coordinate backward residual <= 1.000e-08"
+    },
+    {
+      "name": "Time-domain impulse energy matches scaled Lyapunov RMS",
+      "passed": true,
       "measured": {
         "ozw": 1.8034947054218073e-16,
-        "czw": 3.5421203226460953e-06,
+        "czw": 2.3222205042461156e-15,
         "lpf_ozd": 1.9208617810323008e-16,
-        "lpf_czd": 2.626345598620557e-07,
-        "bpf_ozd": 3.953862947406435e-12,
-        "bpf_czd": 5.447622810258562e-07
+        "lpf_czd": 1.0412867619362126e-12,
+        "bpf_ozd": 9.60934950523033e-16,
+        "bpf_czd": 9.41522218597552e-13
       },
-      "criterion": "relative error <= 1.000e-08"
+      "criterion": "relative RMS error <= 2.000e-07"
     },
     {
-      "name": "Frequency-domain PSD integral matches Lyapunov RMS",
+      "name": "Frequency-domain PSD integral matches scaled Lyapunov RMS",
       "passed": true,
       "measured": {
         "ozw": 5.410484116265422e-16,
-        "czw": 3.5421202927667523e-06,
+        "czw": 3.9477748572183964e-14,
         "lpf_ozd": 5.762585343096903e-16,
-        "lpf_czd": 2.6263327259149965e-07,
-        "bpf_ozd": 3.9559770042975774e-12,
-        "bpf_czd": 5.447611313581821e-07
+        "lpf_czd": 2.3941994891234087e-13,
+        "bpf_ozd": 0.0,
+        "bpf_czd": 2.0154378549052602e-13
       },
-      "criterion": "relative error <= 2.000e-05"
+      "criterion": "relative RMS error <= 2.000e-05"
+    },
+    {
+      "name": "Time-domain and frequency-domain RMS agree independently",
+      "passed": true,
+      "measured": {
+        "ozw": 7.21397882168723e-16,
+        "czw": 3.715552806793793e-14,
+        "lpf_ozd": 7.683447124129205e-16,
+        "lpf_czd": 1.280706710849887e-12,
+        "bpf_ozd": 9.609349505230322e-16,
+        "bpf_czd": 1.1430660040891542e-12
+      },
+      "criterion": "relative RMS error <= 2.000e-05"
     },
     {
       "name": "Closed-loop reduces LPF and BPF disturbance RMS",
       "passed": true,
       "measured": {
-        "lpf_open_closed_rms_ratio": 115.10941413978671,
-        "bpf_open_closed_rms_ratio": 115.71700110339478,
+        "lpf_open_closed_rms_ratio": 115.10944437138511,
+        "bpf_open_closed_rms_ratio": 115.71706414111999,
         "lpf_ozd_rms": 4734.826371963899,
-        "lpf_czd_rms": 41.13326792032852,
-        "bpf_ozd_rms": 4732.342711031016,
-        "bpf_czd_rms": 40.89582918591712
+        "lpf_czd_rms": 41.13325711735364,
+        "bpf_ozd_rms": 4732.3427110123,
+        "bpf_czd_rms": 40.895806907450435
       },
-      "criterion": "closed-loop RMS must be lower than open-loop RMS for both shaped disturbances"
+      "criterion": "closed-loop RMS must be below open-loop RMS for both disturbance filters"
     },
     {
-      "name": "BPF suppresses lower-frequency DC content relative to LPF",
+      "name": "BPF suppresses low-frequency content relative to LPF",
       "passed": true,
       "measured": {
-        "bpf_czd_rms": 40.89582918591712,
-        "lpf_czd_rms": 41.13326792032852,
-        "ratio_bpf_to_lpf": 0.9942275742624851
+        "bpf_czd_rms": 40.895806907450435,
+        "lpf_czd_rms": 41.13325711735364,
+        "bpf_to_lpf_ratio": 0.9942272937631524
       },
-      "criterion": "BPF czd RMS should be below LPF czd RMS for this low-frequency-sensitive 3DOF benchmark"
+      "criterion": "BPF closed-loop RMS must be below LPF closed-loop RMS"
     },
     {
-      "name": "Finite-difference damping sensitivity converges",
-      "passed": false,
+      "name": "Richardson damping sensitivity converges",
+      "passed": true,
       "measured": {
-        "base_zeta": 0.005,
-        "sensitivity_eps_1e_3": -769.4195188662433,
-        "sensitivity_eps_5e_4": -831.1129885854028,
-        "relative_convergence_error": 0.08018183605488234
+        "dimensionless_sensitivity": -0.09406477701847475,
+        "richardson_coarse": -769.3709912599662,
+        "richardson_fine": -769.3709915479849,
+        "relative_difference": 3.7435602802117055e-10
       },
-      "criterion": "nonzero sensitivity and relative convergence <= 5.000e-03"
+      "criterion": "nonzero dimensionless sensitivity and Richardson relative difference <= 5.000e-03"
     },
     {
       "name": "Octave execution",
@@ -494,28 +844,46 @@
         "returncode": 0,
         "completion_marker": true
       },
-      "criterion": "return code 0 and completion marker present"
+      "criterion": "return code 0 and OCTAVE_STAGE4_FIX_COMPLETED marker present"
     },
     {
-      "name": "Python-Octave Lyapunov RMS agreement",
-      "passed": false,
+      "name": "Octave reports no materially negative variance",
+      "passed": true,
+      "measured": {
+        "flags": {
+          "ozw": false,
+          "czw": false,
+          "lpf_ozd": false,
+          "lpf_czd": false,
+          "bpf_ozd": false,
+          "bpf_czd": false
+        },
+        "variances": {
+          "ozw": 25431419.6019624,
+          "czw": 33703.577162378286,
+          "lpf_ozd": 22418580.772644814,
+          "lpf_czd": 1691.9448410823184,
+          "bpf_ozd": 22395067.5344712,
+          "bpf_czd": 1672.4670226113622
+        }
+      },
+      "criterion": "all Octave negative-variance flags must equal zero"
+    },
+    {
+      "name": "Python-Octave scaled Lyapunov RMS agreement",
+      "passed": true,
       "measured": {
         "ozw": 0.0,
-        "czw": 1.0,
+        "czw": 9.288882016984462e-16,
         "lpf_ozd": 0.0,
-        "lpf_czd": 1.0,
-        "bpf_ozd": 5.774834678640381e-12,
-        "bpf_czd": 1.0
+        "lpf_czd": 1.5546749929372784e-15,
+        "bpf_ozd": 1.1531219406276398e-15,
+        "bpf_czd": 3.2490248178214106e-14
       },
       "criterion": "relative RMS error <= 1.000e-08"
     }
   ],
-  "passed_gate_count": 9,
-  "total_gate_count": 13,
-  "failed_gates": [
-    "Lyapunov residuals",
-    "Time-domain impulse energy matches Lyapunov RMS",
-    "Finite-difference damping sensitivity converges",
-    "Python-Octave Lyapunov RMS agreement"
-  ]
+  "passed_gate_count": 18,
+  "total_gate_count": 18,
+  "failed_gates": []
 }

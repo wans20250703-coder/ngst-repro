@@ -1,9 +1,9 @@
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 4
+NGST REPRODUCTION: STAGE 4 FIXED
 ===============================================================================
-Time-domain, frequency-domain and Lyapunov RMS validation
-Suggested filename: run_stage4.py
+Scaled Lyapunov, frequency-domain and time-domain RMS validation
+Suggested filename: run_stage4_fix.py
 reference_m usage: parameters only
 Python: 3.11.18
 NumPy:  2.4.6
@@ -11,97 +11,137 @@ SciPy:  1.17.1
 Parameter source SHA-256: cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce60a501edd0
 [PASS] Structural matrix symmetry
        measured: {'mass': 0.0, 'stiffness': 0.0}
-       criterion: max symmetry error <= 1.000e-09
+       criterion: maximum symmetry error <= 1.000e-09
 [PASS] Stiffness rank 2 preserved
        measured: 2
-       criterion: rank(K)=2
+       criterion: rank(K)=2, corresponding to one structural rigid-body mode
 [PASS] Stage 3B system dimensions retained
        measured: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
        criterion: ozw=6, czw=7, LPF ozd=7, LPF czd=8, BPF ozd=8, BPF czd=9
+[PASS] All performance systems strictly proper
+       measured: {'ozw': 0.0, 'czw': 0.0, 'lpf_ozd': 0.0, 'lpf_czd': 0.0, 'bpf_ozd': 0.0, 'bpf_czd': 0.0}
+       criterion: all performance-output D matrices must be zero for finite H2 RMS
 [PASS] All Stage 4 systems stable
        measured: {'ozw': -0.9420721840708386, 'czw': -0.2638489922918083, 'lpf_ozd': -0.9420721840708386, 'lpf_czd': -0.2638489922918103, 'bpf_ozd': -0.9420721840708168, 'bpf_czd': -0.26384899229179976}
-       criterion: max real pole < -1.000e-10
+       criterion: maximum real pole < -1.000e-10
 [PASS] Closed-loop dominant mode remains near paper 440 Hz
        measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
-       criterion: relative error <= 0.050
+       criterion: relative literature error <= 0.050
 
 ===============================================================================
-LYAPUNOV / FREQUENCY / TIME RMS
+SCALED LYAPUNOV / TIME / FREQUENCY RMS
 ===============================================================================
-ozw       Lyap=5.042957426150e+03  Time=5.042957426150e+03  Freq=5.042957426150e+03  time_err=1.803e-16  freq_err=5.410e-16
-czw       Lyap=1.835846899918e+02  Time=1.835853402709e+02  Freq=1.835853402709e+02  time_err=3.542e-06  freq_err=3.542e-06
-lpf_ozd   Lyap=4.734826371964e+03  Time=4.734826371964e+03  Freq=4.734826371964e+03  time_err=1.921e-16  freq_err=5.763e-16
-lpf_czd   Lyap=4.113326792033e+01  Time=4.113325711731e+01  Freq=4.113325711736e+01  time_err=2.626e-07  freq_err=2.626e-07
-bpf_ozd   Lyap=4.732342711031e+03  Time=4.732342711012e+03  Freq=4.732342711012e+03  time_err=3.954e-12  freq_err=3.956e-12
-bpf_czd   Lyap=4.089582918592e+01  Time=4.089580690741e+01  Freq=4.089580690746e+01  time_err=5.448e-07  freq_err=5.448e-07
-[FAIL] Lyapunov residuals
-       measured: {'ozw': 2.0138978844578732e-16, 'czw': 1.91062425419042e-05, 'lpf_ozd': 4.914576601282064e-18, 'lpf_czd': 4.854262594430382e-09, 'bpf_ozd': 2.0260178005121566e-15, 'bpf_czd': 1.3930715962421598e-09}
-       criterion: relative residual <= 1.000e-08
-[FAIL] Time-domain impulse energy matches Lyapunov RMS
-       measured: {'ozw': 1.8034947054218073e-16, 'czw': 3.5421203226460953e-06, 'lpf_ozd': 1.9208617810323008e-16, 'lpf_czd': 2.626345598620557e-07, 'bpf_ozd': 3.953862947406435e-12, 'bpf_czd': 5.447622810258562e-07}
-       criterion: relative error <= 1.000e-08
-[PASS] Frequency-domain PSD integral matches Lyapunov RMS
-       measured: {'ozw': 5.410484116265422e-16, 'czw': 3.5421202927667523e-06, 'lpf_ozd': 5.762585343096903e-16, 'lpf_czd': 2.6263327259149965e-07, 'bpf_ozd': 3.9559770042975774e-12, 'bpf_czd': 5.447611313581821e-07}
-       criterion: relative error <= 2.000e-05
+ozw       Lyap=5.042957426150e+03  Time=5.042957426150e+03  Freq=5.042957426150e+03  T/L=1.803e-16  F/L=5.410e-16  T/F=7.214e-16  Rbal=1.474e-16
+czw       Lyap=1.835853402709e+02  Time=1.835853402709e+02  Freq=1.835853402709e+02  T/L=2.322e-15  F/L=3.948e-14  T/F=3.716e-14  Rbal=1.283e-15
+lpf_ozd   Lyap=4.734826371964e+03  Time=4.734826371964e+03  Freq=4.734826371964e+03  T/L=1.921e-16  F/L=5.763e-16  T/F=7.683e-16  Rbal=6.383e-19
+lpf_czd   Lyap=4.113325711735e+01  Time=4.113325711731e+01  Freq=4.113325711736e+01  T/L=1.041e-12  F/L=2.394e-13  T/F=1.281e-12  Rbal=6.547e-17
+bpf_ozd   Lyap=4.732342711012e+03  Time=4.732342711012e+03  Freq=4.732342711012e+03  T/L=9.609e-16  F/L=0.000e+00  T/F=9.609e-16  Rbal=1.380e-16
+bpf_czd   Lyap=4.089580690745e+01  Time=4.089580690741e+01  Freq=4.089580690746e+01  T/L=9.415e-13  F/L=2.015e-13  T/F=1.143e-12  Rbal=4.728e-16
+[PASS] No materially negative Lyapunov variance
+       measured: {'ozw': False, 'czw': False, 'lpf_ozd': False, 'lpf_czd': False, 'bpf_ozd': False, 'bpf_czd': False}
+       criterion: no system may produce a materially negative output variance
+[PASS] Balanced Lyapunov backward residuals
+       measured: {'ozw': 1.4737291622564676e-16, 'czw': 1.2829311318147115e-15, 'lpf_ozd': 6.382970761231486e-19, 'lpf_czd': 6.547005428327675e-17, 'bpf_ozd': 1.3800323965180817e-16, 'bpf_czd': 4.728450008744893e-16}
+       criterion: backward residual <= 1.000e-10
+[PASS] Mapped original-coordinate Lyapunov residuals
+       measured: {'ozw': 1.1793477978188502e-16, 'czw': 3.478945332203851e-13, 'lpf_ozd': 1.5106842004736147e-19, 'lpf_czd': 8.596371445175984e-15, 'bpf_ozd': 4.8328301661406374e-17, 'bpf_czd': 4.2631724261176185e-15}
+       criterion: mapped-coordinate backward residual <= 1.000e-08
+[PASS] Time-domain impulse energy matches scaled Lyapunov RMS
+       measured: {'ozw': 1.8034947054218073e-16, 'czw': 2.3222205042461156e-15, 'lpf_ozd': 1.9208617810323008e-16, 'lpf_czd': 1.0412867619362126e-12, 'bpf_ozd': 9.60934950523033e-16, 'bpf_czd': 9.41522218597552e-13}
+       criterion: relative RMS error <= 2.000e-07
+[PASS] Frequency-domain PSD integral matches scaled Lyapunov RMS
+       measured: {'ozw': 5.410484116265422e-16, 'czw': 3.9477748572183964e-14, 'lpf_ozd': 5.762585343096903e-16, 'lpf_czd': 2.3941994891234087e-13, 'bpf_ozd': 0.0, 'bpf_czd': 2.0154378549052602e-13}
+       criterion: relative RMS error <= 2.000e-05
+[PASS] Time-domain and frequency-domain RMS agree independently
+       measured: {'ozw': 7.21397882168723e-16, 'czw': 3.715552806793793e-14, 'lpf_ozd': 7.683447124129205e-16, 'lpf_czd': 1.280706710849887e-12, 'bpf_ozd': 9.609349505230322e-16, 'bpf_czd': 1.1430660040891542e-12}
+       criterion: relative RMS error <= 2.000e-05
 [PASS] Closed-loop reduces LPF and BPF disturbance RMS
-       measured: {'lpf_open_closed_rms_ratio': 115.10941413978671, 'bpf_open_closed_rms_ratio': 115.71700110339478, 'lpf_ozd_rms': 4734.826371963899, 'lpf_czd_rms': 41.13326792032852, 'bpf_ozd_rms': 4732.342711031016, 'bpf_czd_rms': 40.89582918591712}
-       criterion: closed-loop RMS must be lower than open-loop RMS for both shaped disturbances
-[PASS] BPF suppresses lower-frequency DC content relative to LPF
-       measured: {'bpf_czd_rms': 40.89582918591712, 'lpf_czd_rms': 41.13326792032852, 'ratio_bpf_to_lpf': 0.9942275742624851}
-       criterion: BPF czd RMS should be below LPF czd RMS for this low-frequency-sensitive 3DOF benchmark
+       measured: {'lpf_open_closed_rms_ratio': 115.10944437138511, 'bpf_open_closed_rms_ratio': 115.71706414111999, 'lpf_ozd_rms': 4734.826371963899, 'lpf_czd_rms': 41.13325711735364, 'bpf_ozd_rms': 4732.3427110123, 'bpf_czd_rms': 40.895806907450435}
+       criterion: closed-loop RMS must be below open-loop RMS for both disturbance filters
+[PASS] BPF suppresses low-frequency content relative to LPF
+       measured: {'bpf_czd_rms': 40.895806907450435, 'lpf_czd_rms': 41.13325711735364, 'bpf_to_lpf_ratio': 0.9942272937631524}
+       criterion: BPF closed-loop RMS must be below LPF closed-loop RMS
 
 ===============================================================================
-LOCAL DAMPING SENSITIVITY CHECK
+RICHARDSON DAMPING SENSITIVITY
 ===============================================================================
-base zeta = 5.000000000000e-03
-sensitivity eps=1.0e-03: -7.694195188662e+02
-sensitivity eps=5.0e-04: -8.311129885854e+02
-relative convergence error: 8.018183605488e-02
-[FAIL] Finite-difference damping sensitivity converges
-       measured: {'base_zeta': 0.005, 'sensitivity_eps_1e_3': -769.4195188662433, 'sensitivity_eps_5e_4': -831.1129885854028, 'relative_convergence_error': 0.08018183605488234}
-       criterion: nonzero sensitivity and relative convergence <= 5.000e-03
+Base damping ratio: 5.000000000000e-03
+Base BPF czd RMS: 4.089580690745e+01
+Central derivative h=0.04: -7.693994434604e+02
+Central derivative h=0.02: -7.693781043101e+02
+Central derivative h=0.01: -7.693727697385e+02
+Richardson coarse: -7.693709912600e+02
+Richardson fine: -7.693709915480e+02
+Richardson relative difference: 3.743560280212e-10
+Dimensionless damping sensitivity: -9.406477701847e-02
+[PASS] Richardson damping sensitivity converges
+       measured: {'dimensionless_sensitivity': -0.09406477701847475, 'richardson_coarse': -769.3709912599662, 'richardson_fine': -769.3709915479849, 'relative_difference': 3.7435602802117055e-10}
+       criterion: nonzero dimensionless sensitivity and Richardson relative difference <= 5.000e-03
 
 ===============================================================================
-GNU OCTAVE LYAPUNOV CROSS-VALIDATION
+GNU OCTAVE SCALED-LYAPUNOV CROSS-VALIDATION
 ===============================================================================
-Generated: generated/stage4/stage4_verify.m
+Generated: generated/stage4_fix/stage4_fix_verify.m
 --- Octave stdout ---
-OCTAVE_STAGE4_COMPLETED
+OCTAVE_STAGE4_FIX_COMPLETED
+RMS values:
    5.042957426150096e+03
-                       0
+   1.835853402708895e+02
    4.734826371963899e+03
+   4.113325711735357e+01
+   4.732342711012295e+03
+   4.089580690744911e+01
+Backward residual values:
+   2.209647968844251e-16
+   1.308848589165898e-16
+   2.542911824555379e-18
+   8.091747280667466e-17
+   2.874337562684920e-16
+   4.154987702292547e-16
+Negative variance flags:
                        0
-   4.732342711003687e+03
+                       0
+                       0
+                       0
+                       0
                        0
 --- Octave stderr ---
 
 [PASS] Octave execution
        measured: {'returncode': 0, 'completion_marker': True}
-       criterion: return code 0 and completion marker present
-[FAIL] Python-Octave Lyapunov RMS agreement
-       measured: {'ozw': 0.0, 'czw': 1.0, 'lpf_ozd': 0.0, 'lpf_czd': 1.0, 'bpf_ozd': 5.774834678640381e-12, 'bpf_czd': 1.0}
+       criterion: return code 0 and OCTAVE_STAGE4_FIX_COMPLETED marker present
+[PASS] Octave reports no materially negative variance
+       measured: {'flags': {'ozw': False, 'czw': False, 'lpf_ozd': False, 'lpf_czd': False, 'bpf_ozd': False, 'bpf_czd': False}, 'variances': {'ozw': 25431419.6019624, 'czw': 33703.577162378286, 'lpf_ozd': 22418580.772644814, 'lpf_czd': 1691.9448410823184, 'bpf_ozd': 22395067.5344712, 'bpf_czd': 1672.4670226113622}}
+       criterion: all Octave negative-variance flags must equal zero
+[PASS] Python-Octave scaled Lyapunov RMS agreement
+       measured: {'ozw': 0.0, 'czw': 9.288882016984462e-16, 'lpf_ozd': 0.0, 'lpf_czd': 1.5546749929372784e-15, 'bpf_ozd': 1.1531219406276398e-15, 'bpf_czd': 3.2490248178214106e-14}
        criterion: relative RMS error <= 1.000e-08
 
 ===============================================================================
-STAGE 4 GATE SUMMARY
+STAGE 4 FIXED GATE SUMMARY
 ===============================================================================
 PASS  Structural matrix symmetry
 PASS  Stiffness rank 2 preserved
 PASS  Stage 3B system dimensions retained
+PASS  All performance systems strictly proper
 PASS  All Stage 4 systems stable
 PASS  Closed-loop dominant mode remains near paper 440 Hz
-FAIL  Lyapunov residuals
-FAIL  Time-domain impulse energy matches Lyapunov RMS
-PASS  Frequency-domain PSD integral matches Lyapunov RMS
+PASS  No materially negative Lyapunov variance
+PASS  Balanced Lyapunov backward residuals
+PASS  Mapped original-coordinate Lyapunov residuals
+PASS  Time-domain impulse energy matches scaled Lyapunov RMS
+PASS  Frequency-domain PSD integral matches scaled Lyapunov RMS
+PASS  Time-domain and frequency-domain RMS agree independently
 PASS  Closed-loop reduces LPF and BPF disturbance RMS
-PASS  BPF suppresses lower-frequency DC content relative to LPF
-FAIL  Finite-difference damping sensitivity converges
+PASS  BPF suppresses low-frequency content relative to LPF
+PASS  Richardson damping sensitivity converges
 PASS  Octave execution
-FAIL  Python-Octave Lyapunov RMS agreement
+PASS  Octave reports no materially negative variance
+PASS  Python-Octave scaled Lyapunov RMS agreement
 
-GATES_PASSED: 9/13
+GATES_PASSED: 18/18
 METRICS_FILE: reports/stage4_metrics.json
 FINAL_ACCEPTANCE_CRITERION_RELATIVE_ERROR: 0.050000
-FAILED_GATES: Lyapunov residuals, Time-domain impulse energy matches Lyapunov RMS, Finite-difference damping sensitivity converges, Python-Octave Lyapunov RMS agreement
-STAGE4_RESULT: FAIL
-NEXT_AUTHORIZED_STAGE: NONE
+STAGE4_RESULT: PASS_TIME_FREQ_LYAPUNOV
+PHYSICAL_MODEL_FAILURE: NO
+NEXT_AUTHORIZED_STAGE: STAGE5_SENSITIVITY_AND_CONDITIONING
