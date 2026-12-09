@@ -1,7 +1,7 @@
 name: run
 on:
   push:
-    paths: ['run.py']
+    paths: ['run.py', 'run_stage*.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,7 +22,10 @@ jobs:
       - name: Run
         run: |
           mkdir -p reports
-          python3 run.py > reports/latest.txt 2>&1 || true
+          FILE=$(ls run_stage*.py 2>/dev/null | sort -V | tail -n1)
+          if [ -z "$FILE" ]; then FILE=run.py; fi
+          echo "Running $FILE"
+          python3 "$FILE" > reports/latest.txt 2>&1 || true
           tail -n 60 reports/latest.txt
       - name: Publish
         if: always()
