@@ -1,147 +1,155 @@
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 4 FIXED
+NGST REPRODUCTION: STAGE 5
 ===============================================================================
-Scaled Lyapunov, frequency-domain and time-domain RMS validation
-Suggested filename: run_stage4_fix.py
-reference_m usage: parameters only
+Sensitivity analysis and numerical conditioning verification
 Python: 3.11.18
 NumPy:  2.4.6
 SciPy:  1.17.1
 Parameter source SHA-256: cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce60a501edd0
 [PASS] Structural matrix symmetry
        measured: {'mass': 0.0, 'stiffness': 0.0}
-       criterion: maximum symmetry error <= 1.000e-09
+       criterion: <= 1.000e-09
 [PASS] Stiffness rank 2 preserved
        measured: 2
-       criterion: rank(K)=2, corresponding to one structural rigid-body mode
-[PASS] Stage 3B system dimensions retained
+       criterion: rank(K)=2
+[PASS] Nominal system dimensions retained
        measured: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
-       criterion: ozw=6, czw=7, LPF ozd=7, LPF czd=8, BPF ozd=8, BPF czd=9
-[PASS] All performance systems strictly proper
-       measured: {'ozw': 0.0, 'czw': 0.0, 'lpf_ozd': 0.0, 'lpf_czd': 0.0, 'bpf_ozd': 0.0, 'bpf_czd': 0.0}
-       criterion: all performance-output D matrices must be zero for finite H2 RMS
-[PASS] All Stage 4 systems stable
+       criterion: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
+[PASS] All nominal systems stable
        measured: {'ozw': -0.9420721840708386, 'czw': -0.2638489922918083, 'lpf_ozd': -0.9420721840708386, 'lpf_czd': -0.2638489922918103, 'bpf_ozd': -0.9420721840708168, 'bpf_czd': -0.26384899229179976}
-       criterion: maximum real pole < -1.000e-10
-[PASS] Closed-loop dominant mode remains near paper 440 Hz
-       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
-       criterion: relative literature error <= 0.050
+       criterion: max real pole < -1.000e-10
+[PASS] Closed-loop dominant mode near literature 440 Hz
+       measured: {'computed_hz': 441.7297674480914, 'relative_error': 0.003931289654753233}
+       criterion: <= 0.050
 
 ===============================================================================
-SCALED LYAPUNOV / TIME / FREQUENCY RMS
+NOMINAL BPF_CZD THREE-ROUTE REGRESSION
 ===============================================================================
-ozw       Lyap=5.042957426150e+03  Time=5.042957426150e+03  Freq=5.042957426150e+03  T/L=1.803e-16  F/L=5.410e-16  T/F=7.214e-16  Rbal=1.474e-16
-czw       Lyap=1.835853402709e+02  Time=1.835853402709e+02  Freq=1.835853402709e+02  T/L=2.322e-15  F/L=3.948e-14  T/F=3.716e-14  Rbal=1.283e-15
-lpf_ozd   Lyap=4.734826371964e+03  Time=4.734826371964e+03  Freq=4.734826371964e+03  T/L=1.921e-16  F/L=5.763e-16  T/F=7.683e-16  Rbal=6.383e-19
-lpf_czd   Lyap=4.113325711735e+01  Time=4.113325711731e+01  Freq=4.113325711736e+01  T/L=1.041e-12  F/L=2.394e-13  T/F=1.281e-12  Rbal=6.547e-17
-bpf_ozd   Lyap=4.732342711012e+03  Time=4.732342711012e+03  Freq=4.732342711012e+03  T/L=9.609e-16  F/L=0.000e+00  T/F=9.609e-16  Rbal=1.380e-16
-bpf_czd   Lyap=4.089580690745e+01  Time=4.089580690741e+01  Freq=4.089580690746e+01  T/L=9.415e-13  F/L=2.015e-13  T/F=1.143e-12  Rbal=4.728e-16
-[PASS] No materially negative Lyapunov variance
-       measured: {'ozw': False, 'czw': False, 'lpf_ozd': False, 'lpf_czd': False, 'bpf_ozd': False, 'bpf_czd': False}
-       criterion: no system may produce a materially negative output variance
-[PASS] Balanced Lyapunov backward residuals
-       measured: {'ozw': 1.4737291622564676e-16, 'czw': 1.2829311318147115e-15, 'lpf_ozd': 6.382970761231486e-19, 'lpf_czd': 6.547005428327675e-17, 'bpf_ozd': 1.3800323965180817e-16, 'bpf_czd': 4.728450008744893e-16}
-       criterion: backward residual <= 1.000e-10
-[PASS] Mapped original-coordinate Lyapunov residuals
-       measured: {'ozw': 1.1793477978188502e-16, 'czw': 3.478945332203851e-13, 'lpf_ozd': 1.5106842004736147e-19, 'lpf_czd': 8.596371445175984e-15, 'bpf_ozd': 4.8328301661406374e-17, 'bpf_czd': 4.2631724261176185e-15}
-       criterion: mapped-coordinate backward residual <= 1.000e-08
-[PASS] Time-domain impulse energy matches scaled Lyapunov RMS
-       measured: {'ozw': 1.8034947054218073e-16, 'czw': 2.3222205042461156e-15, 'lpf_ozd': 1.9208617810323008e-16, 'lpf_czd': 1.0412867619362126e-12, 'bpf_ozd': 9.60934950523033e-16, 'bpf_czd': 9.41522218597552e-13}
-       criterion: relative RMS error <= 2.000e-07
-[PASS] Frequency-domain PSD integral matches scaled Lyapunov RMS
-       measured: {'ozw': 5.410484116265422e-16, 'czw': 3.9477748572183964e-14, 'lpf_ozd': 5.762585343096903e-16, 'lpf_czd': 2.3941994891234087e-13, 'bpf_ozd': 0.0, 'bpf_czd': 2.0154378549052602e-13}
-       criterion: relative RMS error <= 2.000e-05
-[PASS] Time-domain and frequency-domain RMS agree independently
-       measured: {'ozw': 7.21397882168723e-16, 'czw': 3.715552806793793e-14, 'lpf_ozd': 7.683447124129205e-16, 'lpf_czd': 1.280706710849887e-12, 'bpf_ozd': 9.609349505230322e-16, 'bpf_czd': 1.1430660040891542e-12}
-       criterion: relative RMS error <= 2.000e-05
-[PASS] Closed-loop reduces LPF and BPF disturbance RMS
-       measured: {'lpf_open_closed_rms_ratio': 115.10944437138511, 'bpf_open_closed_rms_ratio': 115.71706414111999, 'lpf_ozd_rms': 4734.826371963899, 'lpf_czd_rms': 41.13325711735364, 'bpf_ozd_rms': 4732.3427110123, 'bpf_czd_rms': 40.895806907450435}
-       criterion: closed-loop RMS must be below open-loop RMS for both disturbance filters
-[PASS] BPF suppresses low-frequency content relative to LPF
-       measured: {'bpf_czd_rms': 40.895806907450435, 'lpf_czd_rms': 41.13325711735364, 'bpf_to_lpf_ratio': 0.9942272937631524}
-       criterion: BPF closed-loop RMS must be below LPF closed-loop RMS
+bpf_czd  Lyap=4.089580690745e+01  Time=4.089580690741e+01  Freq=4.089580690746e+01
+T/L=9.415e-13  F/L=1.956e-13  T/F=1.137e-12
+[PASS] Nominal bpf_czd three-route RMS consistency
+       measured: {'lyapunov_rms': 40.895806907450435, 'time_rms': 40.89580690741193, 'frequency_rms': 40.895806907458436, 'time_vs_lyapunov': 9.41522218597552e-13, 'frequency_vs_lyapunov': 1.956364676399416e-13, 'time_vs_frequency': 1.1371586862385643e-12}
+       criterion: T/L<=2.0e-07, F/L<=2.0e-05, T/F<=2.0e-05
 
 ===============================================================================
-RICHARDSON DAMPING SENSITIVITY
+SIMILARITY INVARIANCE CHECK
 ===============================================================================
-Base damping ratio: 5.000000000000e-03
-Base BPF czd RMS: 4.089580690745e+01
-Central derivative h=0.04: -7.693994434604e+02
-Central derivative h=0.02: -7.693781043101e+02
-Central derivative h=0.01: -7.693727697385e+02
-Richardson coarse: -7.693709912600e+02
-Richardson fine: -7.693709915480e+02
-Richardson relative difference: 3.743560280212e-10
-Dimensionless damping sensitivity: -9.406477701847e-02
-[PASS] Richardson damping sensitivity converges
-       measured: {'dimensionless_sensitivity': -0.09406477701847475, 'richardson_coarse': -769.3709912599662, 'richardson_fine': -769.3709915479849, 'relative_difference': 3.7435602802117055e-10}
-       criterion: nonzero dimensionless sensitivity and Richardson relative difference <= 5.000e-03
+Time (unscaled):   4.089580690741e+01
+Lyapunov (scaled): 4.089580690745e+01
+Relative error:    9.415e-13
+[PASS] Similarity invariance of RMS under matrix_balance
+       measured: {'time_rms_unscaled': 40.89580690741193, 'lyapunov_rms_scaled': 40.895806907450435, 'relative_error': 9.415222185984386e-13}
+       criterion: <= 1.000e-12
 
 ===============================================================================
-GNU OCTAVE SCALED-LYAPUNOV CROSS-VALIDATION
+STIFFNESS CONDITIONING CHECK (+/-5%)
 ===============================================================================
-Generated: generated/stage4_fix/stage4_fix_verify.m
+stiff_plus_5pct: Lyap=4.079296081708e+01  Time=4.079296081698e+01  Freq=4.079296081709e+01  T/L=2.523e-12  F/L=2.540e-13
+stiff_minus_5pct: Lyap=4.100174274162e+01  Time=4.100174274164e+01  Freq=4.100174274163e+01  T/L=3.079e-13  F/L=2.463e-13
+[PASS] Three-route consistency for +/-5% stiffness perturbations
+       measured: {'stiff_plus_5pct': {'T/L': 2.5232103441509848e-12, 'F/L': 2.539583516341389e-13, 'T/F': 2.777168695792131e-12}, 'stiff_minus_5pct': {'T/L': 3.079465303224656e-13, 'F/L': 2.4625324681385683e-13, 'T/F': 6.169328350858975e-14}}
+       criterion: all three-route errors <= 2.000e-05
+
+===============================================================================
+DIMENSIONLESS LOG-LOG SENSITIVITY ANALYSIS
+===============================================================================
+Base bpf_czd RMS (Lyapunov): 4.089580690745e+01
+  stiffness_k         : S=-0.05103262  S_fine=-0.05103262  conv=2.468e-09  OK
+  flexible_damping    : S=-0.09406478  S_fine=-0.09406478  conv=7.743e-12  OK
+  acs_freq_hz         : S=-0.00000000  S_fine=-0.00000000  conv=3.921e-01  FAIL
+  acs_zeta            : S=-0.00000000  S_fine=+0.00000000  conv=2.630e+00  FAIL
+  kp                  : S=-0.01126827  S_fine=-0.01126827  conv=1.002e-10  OK
+  kd                  : S=-0.95992057  S_fine=-0.95992060  conv=3.207e-08  OK
+  bpf_rise_hz         : S=-0.00033279  S_fine=-0.00033279  conv=1.037e-08  OK
+  bpf_rolloff_hz      : S=+0.94116240  S_fine=+0.94116240  conv=4.211e-12  OK
+[FAIL] All eight dimensionless sensitivities converge and are nonzero
+       measured: {'stiffness_k': {'S': -0.05103262294012748, 'conv': 2.467724702166309e-09, 'passed': True}, 'flexible_damping': {'S': -0.09406477701847475, 'conv': 7.742603844274887e-12, 'passed': True}, 'acs_freq_hz': {'S': -1.9720016942391982e-12, 'conv': 0.39207048458149774, 'passed': False}, 'acs_zeta': {'S': -8.441093889437977e-13, 'conv': 2.6295025728987995, 'passed': False}, 'kp': {'S': -0.011268266388476809, 'conv': 1.0022301908706294e-10, 'passed': True}, 'kd': {'S': -0.9599205708347059, 'conv': 3.2071978104975504e-08, 'passed': True}, 'bpf_rise_hz': {'S': -0.000332789197136887, 'conv': 1.0367761472336434e-08, 'passed': True}, 'bpf_rolloff_hz': {'S': 0.9411623992031893, 'conv': 4.210687857647753e-12, 'passed': True}}
+       criterion: nonzero (|S|>1.0e-06) and Richardson convergence <= 5.000e-03
+
+===============================================================================
+SENSITIVITY SIGN AND ORDERING CHECKS
+===============================================================================
+  S_k         = -0.05103262  (expect < 0: stiffer -> lower RMS)
+  S_zeta_flex = -0.09406478  (expect < 0: more damping -> lower RMS)
+  S_Kp        = -0.01126827  (expect < 0: more control gain -> lower RMS)
+  S_Kd        = -0.95992057  (expect < 0: more derivative -> lower RMS)
+  S_bpf_rise  = -0.00033279  (bandpass center shift)
+  S_bpf_roll  = +0.94116240  (bandpass rolloff shift)
+[PASS] Sensitivity physical sign and ordering checks
+       measured: {'S_k_negative': True, 'S_zeta_negative': True, 'S_Kp_negative': True, 'BPF_sensitivities_nonzero': True}
+       criterion: S_k < 0, S_zeta_flex < 0, S_Kp < 0 and S_Kd < 0; BPF sensitivities nonzero
+[PASS] Stiffness sensitivity magnitude non-negligible
+       measured: {'S_k': -0.05103262294012748}
+       criterion: |S_k| > 0.05
+
+===============================================================================
+OCTAVE SCALED-LYAPUNOV CROSS-VALIDATION (sensitivity points)
+===============================================================================
+Generated: generated/stage5/stage5_verify.m
 --- Octave stdout ---
-OCTAVE_STAGE4_FIX_COMPLETED
-RMS values:
-   5.042957426150096e+03
-   1.835853402708895e+02
-   4.734826371963899e+03
-   4.113325711735357e+01
-   4.732342711012295e+03
-   4.089580690744911e+01
-Backward residual values:
-   2.209647968844251e-16
-   1.308848589165898e-16
-   2.542911824555379e-18
-   8.091747280667466e-17
-   2.874337562684920e-16
-   4.154987702292547e-16
-Negative variance flags:
-                       0
-                       0
-                       0
-                       0
-                       0
-                       0
---- Octave stderr ---
+OCTAVE_STAGE5_COMPLETED
+   4.085431095685344e+01
+   4.093779687729952e+01
+   4.081909154840233e+01
+   4.097296716926394e+01
+   4.089580690744970e+01
+   4.089580690744858e+01
+   4.089580690744981e+01
+   4.089580690744982e+01
+   4.088659295471328e+01
+   4.090502595014112e+01
+   4.012547123350372e+01
+   4.169632047831875e+01
+   4.089553823832927e+01
+   4.089608276464418e+01
+   4.166445891626963e+01
+   4.012488641648240e+01
+   4.079296081708156e+01
+   4.100174274162418e+01
+   4.089580690745021e+01
+--- Octave stderr (first 60 lines) ---
 
 [PASS] Octave execution
-       measured: {'returncode': 0, 'completion_marker': True}
-       criterion: return code 0 and OCTAVE_STAGE4_FIX_COMPLETED marker present
-[PASS] Octave reports no materially negative variance
-       measured: {'flags': {'ozw': False, 'czw': False, 'lpf_ozd': False, 'lpf_czd': False, 'bpf_ozd': False, 'bpf_czd': False}, 'variances': {'ozw': 25431419.6019624, 'czw': 33703.577162378286, 'lpf_ozd': 22418580.772644814, 'lpf_czd': 1691.9448410823184, 'bpf_ozd': 22395067.5344712, 'bpf_czd': 1672.4670226113622}}
-       criterion: all Octave negative-variance flags must equal zero
-[PASS] Python-Octave scaled Lyapunov RMS agreement
-       measured: {'ozw': 0.0, 'czw': 9.288882016984462e-16, 'lpf_ozd': 0.0, 'lpf_czd': 1.5546749929372784e-15, 'bpf_ozd': 1.1531219406276398e-15, 'bpf_czd': 3.2490248178214106e-14}
-       criterion: relative RMS error <= 1.000e-08
+       measured: {'returncode': 0, 'marker': True}
+       criterion: return code 0 and OCTAVE_STAGE5_COMPLETED
+[PASS] Octave no materially negative variance (sensitivity cases)
+       measured: {'stiffness_k_p': False, 'stiffness_k_m': False, 'flexible_damping_p': False, 'flexible_damping_m': False, 'acs_freq_hz_p': False, 'acs_freq_hz_m': False, 'acs_zeta_p': False, 'acs_zeta_m': False, 'kp_p': False, 'kp_m': False, 'kd_p': False, 'kd_m': False, 'bpf_rise_hz_p': False, 'bpf_rise_hz_m': False, 'bpf_rolloff_hz_p': False, 'bpf_rolloff_hz_m': False, 'stiff_plus_5pct': False, 'stiff_minus_5pct': False, 'nominal': False}
+       criterion: all negative-variance flags = 0
+[PASS] Python-Octave scaled Lyapunov RMS agreement (sensitivity cases)
+       measured: {'stiffness_k_p': 3.078403754315093e-14, 'stiffness_k_m': 1.8745174707885832e-14, 'flexible_damping_p': 2.5936605547117204e-14, 'flexible_damping_m': 1.5954405112980886e-14, 'acs_freq_hz_p': 1.876442140773861e-14, 'acs_freq_hz_m': 1.3899571413140335e-15, 'acs_zeta_p': 4.5173607092704594e-15, 'acs_zeta_m': 1.5115783911789906e-14, 'kp_p': 9.731892614930712e-15, 'kp_m': 5.211164539728022e-16, 'kd_p': 1.558305954415279e-14, 'kd_m': 3.91940649318925e-15, 'bpf_rise_hz_p': 1.5463374785315802e-14, 'bpf_rise_hz_m': 9.72963435925113e-15, 'bpf_rolloff_hz_p': 6.480493125602577e-15, 'bpf_rolloff_hz_m': 2.107285355971016e-14, 'stiff_plus_5pct': 2.03793738965667e-14, 'stiff_minus_5pct': 4.141768190606037e-14, 'nominal': 5.386083922591643e-15}
+       criterion: relative error <= 1.000e-08
 
 ===============================================================================
-STAGE 4 FIXED GATE SUMMARY
+LYAPUNOV RESIDUAL AUDIT (all sensitivity evaluation points)
+===============================================================================
+Maximum balanced backward residual across all cases: 2.008132e-15
+[PASS] Lyapunov balanced residuals at all sensitivity points
+       measured: {'max_residual': 2.0081320581850817e-15, 'worst_case': 'acs_zeta_m_fine'}
+       criterion: <= 1.000e-10
+
+===============================================================================
+STAGE 5 GATE SUMMARY
 ===============================================================================
 PASS  Structural matrix symmetry
 PASS  Stiffness rank 2 preserved
-PASS  Stage 3B system dimensions retained
-PASS  All performance systems strictly proper
-PASS  All Stage 4 systems stable
-PASS  Closed-loop dominant mode remains near paper 440 Hz
-PASS  No materially negative Lyapunov variance
-PASS  Balanced Lyapunov backward residuals
-PASS  Mapped original-coordinate Lyapunov residuals
-PASS  Time-domain impulse energy matches scaled Lyapunov RMS
-PASS  Frequency-domain PSD integral matches scaled Lyapunov RMS
-PASS  Time-domain and frequency-domain RMS agree independently
-PASS  Closed-loop reduces LPF and BPF disturbance RMS
-PASS  BPF suppresses low-frequency content relative to LPF
-PASS  Richardson damping sensitivity converges
+PASS  Nominal system dimensions retained
+PASS  All nominal systems stable
+PASS  Closed-loop dominant mode near literature 440 Hz
+PASS  Nominal bpf_czd three-route RMS consistency
+PASS  Similarity invariance of RMS under matrix_balance
+PASS  Three-route consistency for +/-5% stiffness perturbations
+FAIL  All eight dimensionless sensitivities converge and are nonzero
+PASS  Sensitivity physical sign and ordering checks
+PASS  Stiffness sensitivity magnitude non-negligible
 PASS  Octave execution
-PASS  Octave reports no materially negative variance
-PASS  Python-Octave scaled Lyapunov RMS agreement
+PASS  Octave no materially negative variance (sensitivity cases)
+PASS  Python-Octave scaled Lyapunov RMS agreement (sensitivity cases)
+PASS  Lyapunov balanced residuals at all sensitivity points
 
-GATES_PASSED: 18/18
-METRICS_FILE: reports/stage4_metrics.json
-FINAL_ACCEPTANCE_CRITERION_RELATIVE_ERROR: 0.050000
-STAGE4_RESULT: PASS_TIME_FREQ_LYAPUNOV
+GATES_PASSED: 14/15
+METRICS_FILE: reports/stage5_metrics.json
+FAILED_GATES: All eight dimensionless sensitivities converge and are nonzero
+STAGE5_RESULT: FAIL
 PHYSICAL_MODEL_FAILURE: NO
-NEXT_AUTHORIZED_STAGE: STAGE5_SENSITIVITY_AND_CONDITIONING
+NEXT_AUTHORIZED_STAGE: NONE
