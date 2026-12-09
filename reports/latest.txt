@@ -1,104 +1,36 @@
 Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 1205, in <module>
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 1376, in <module>
     raise SystemExit(main())
                      ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 967, in main
-    paper_sensitivity = paper_stiffness_sensitivity()
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 328, in paper_stiffness_sensitivity
-    base_rms = open_loop_white_noise_rms(1.0)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 309, in open_loop_white_noise_rms
-    s5.scaled_lyapunov_rms(
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 457, in scaled_lyapunov_rms
-    B = np.asarray(system["B"], dtype=float)
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 681, in main
+    bpf_lyapunov = s5.scaled_lyapunov_rms(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 459, in scaled_lyapunov_rms
+    D = np.asarray(system["D"], dtype=float)
                    ~~~~~~^^^^^
-KeyError: 'B'
+KeyError: 'D'
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 6
+NGST REPRODUCTION: STAGE 6 FIXED
 ===============================================================================
-Suggested filename: run_stage6.py
+Suggested filename: run_stage6_fix.py
 Python:     3.11.18
 NumPy:      2.4.6
 SciPy:      1.17.1
 Matplotlib: 3.11.2
-
-Flexible natural frequencies [Hz]: 29.987089, 36.726533
-[PASS] Stage 5 benchmark RMS reproduced without drift
-       measured: {'stage5_rms': 40.89580690745022, 'stage6_rms': 40.895806907450435, 'relative_error': 5.212339279927424e-15}
-       criterion: relative error <= 1.000e-12
-[PASS] Closed-loop dominant mode agrees with literature 440 Hz
-       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
-       criterion: relative error <= 0.050
-
-===============================================================================
-FREQUENCY SWEEP
-===============================================================================
-Grid: 240001 logarithmic points from 0.001 Hz to 5000 Hz
-Sweep complete.
-[FAIL] Open-loop OPD peaks at flexible natural frequencies
-       measured: [{'target_hz': 29.987088968850372, 'peak_hz': 36.72461780027327, 'peak_magnitude': 4694.8251134741695, 'relative_error': 0.22468098982270765}, {'target_hz': 36.726533422562795, 'peak_hz': 36.72461780027327, 'peak_magnitude': 4694.8251134741695, 'relative_error': 5.215908257615462e-05}]
-       criterion: every peak frequency within 1.000e-02 relative
-[PASS] Closed loop attenuates the dominant resonance peak
-       measured: {'open_loop_peak': 4694.8251134741695, 'closed_loop_peak': 0.3298019929860999, 'attenuation_ratio': 14235.284241208456}
-       criterion: open/closed peak ratio >= 1.050
-[PASS] BPF shaping filter peaks inside the rise-rolloff band
-       measured: {'peak_hz': 10.000249012459712, 'rise_hz': 1.0, 'rolloff_hz': 100.0}
-       criterion: peak between 1 Hz and 100 Hz
-
-===============================================================================
-PARSEVAL CONSISTENCY
-===============================================================================
-czw        Lyapunov RMS=183.585340270890  PSD RMS=183.584457586149  rel=9.616047e-06
-[FAIL] Parseval consistency for czw
-       measured: {'lyapunov_rms': 183.58534027088967, 'lyapunov_variance': 33703.577162378344, 'integrated_variance': 33703.253067200625, 'integrated_rms': 183.58445758614923, 'relative_error': 9.616046871149845e-06}
-       criterion: integrated PSD variance matches Lyapunov within 1.000e-06
-lpf_czd    Lyapunov RMS=41.133257117354  PSD RMS=41.129579479304  rel=1.788078e-04
-[FAIL] Parseval consistency for lpf_czd
-       measured: {'lyapunov_rms': 41.13325711735364, 'lyapunov_variance': 1691.9448410823236, 'integrated_variance': 1691.6423081443636, 'integrated_rms': 41.12957947930374, 'relative_error': 0.00017880780189410156}
-       criterion: integrated PSD variance matches Lyapunov within 1.000e-06
-bpf_czd    Lyapunov RMS=40.895806907450  PSD RMS=40.895806856848  rel=2.474681e-09
-[PASS] Parseval consistency for bpf_czd
-       measured: {'lyapunov_rms': 40.895806907450435, 'lyapunov_variance': 1672.4670226114706, 'integrated_variance': 1672.4670184726483, 'integrated_rms': 40.895806856848395, 'relative_error': 2.4746809649252473e-09}
-       criterion: integrated PSD variance matches Lyapunov within 1.000e-06
-
-===============================================================================
-CUMULATIVE RMS CURVES
-===============================================================================
-czw        final=183.584457586149  target=183.585340270890  rel=4.808035e-06  monotonic=True
-[PASS] Cumulative RMS converges and is monotonic for czw
-       measured: {'final_cumulative_rms': 183.58445758614945, 'lyapunov_rms': 183.58534027088967, 'convergence_relative_error': 4.808034992971512e-06, 'minimum_increment': 1.1409724720579106e-08, 'monotonic': True}
-       criterion: final cumulative RMS within 1.000e-04 of Lyapunov and non-decreasing
-lpf_czd    final=41.129579479304  target=41.133257117354  rel=8.940790e-05  monotonic=True
-[PASS] Cumulative RMS converges and is monotonic for lpf_czd
-       measured: {'final_cumulative_rms': 41.12957947930381, 'lyapunov_rms': 41.13325711735364, 'convergence_relative_error': 8.940789783160682e-05, 'minimum_increment': 2.036415480688447e-11, 'monotonic': True}
-       criterion: final cumulative RMS within 1.000e-04 of Lyapunov and non-decreasing
-bpf_czd    final=40.895806856848  target=40.895806907450  rel=1.237341e-09  monotonic=True
-[PASS] Cumulative RMS converges and is monotonic for bpf_czd
-       measured: {'final_cumulative_rms': 40.89580685684836, 'lyapunov_rms': 40.895806907450435, 'convergence_relative_error': 1.2373414108994823e-09, 'minimum_increment': 2.0477841644606087e-11, 'monotonic': True}
-       criterion: final cumulative RMS within 1.000e-04 of Lyapunov and non-decreasing
-
-===============================================================================
-PAPER NORMALIZED STIFFNESS SENSITIVITY
-===============================================================================
+Flexible natural frequencies [Hz]: 29.987088969, 36.726533423
 UNHANDLED_EXCEPTION
 STAGE6_RESULT: ERROR
 PHYSICAL_MODEL_FAILURE: NO
 NEXT_AUTHORIZED_STAGE: NONE
 Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 1205, in <module>
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 1376, in <module>
     raise SystemExit(main())
                      ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 967, in main
-    paper_sensitivity = paper_stiffness_sensitivity()
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 328, in paper_stiffness_sensitivity
-    base_rms = open_loop_white_noise_rms(1.0)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6.py", line 309, in open_loop_white_noise_rms
-    s5.scaled_lyapunov_rms(
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 457, in scaled_lyapunov_rms
-    B = np.asarray(system["B"], dtype=float)
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 681, in main
+    bpf_lyapunov = s5.scaled_lyapunov_rms(
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 459, in scaled_lyapunov_rms
+    D = np.asarray(system["D"], dtype=float)
                    ~~~~~~^^^^^
-KeyError: 'B'
+KeyError: 'D'
