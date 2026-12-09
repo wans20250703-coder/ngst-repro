@@ -1,12 +1,208 @@
-==== CHANNEL CHECK ====
-python 3.11.18
-numpy 2.4.6
-scipy 1.17.1
-sympy 1.14.0
-matplotlib 3.11.2
-cv2 5.1.0
-h5py 3.16.0
-6.4.0
-octave ok
- 
-CHANNEL_RESULT: PASS
+
+==============================================================================
+NGST REPRODUCTION: STAGE 2A
+==============================================================================
+Purpose: 3DOF structural dynamics and modal-analysis verification
+Model status: PROVISIONAL benchmark; exact paper numeric parameters not yet verified
+Final project acceptance: <= 5.0% error vs literature values
+Python: 3.11.18
+NumPy:  2.4.6
+SciPy:  1.17.1
+
+==============================================================================
+MODEL MATRICES
+==============================================================================
+M =
+[[12.   0.4  0.2]
+ [ 0.4  9.   0.3]
+ [ 0.2  0.3  6.5]]
+K =
+[[210. -90.   0.]
+ [-90. 160. -70.]
+ [  0. -70. 120.]]
+force_vector =
+[ 1.   0.2 -0.1]
+output_vector =
+[ 0.3 -0.4  1. ]
+[PASS] Mass matrix symmetry
+       measured: 0.0
+       criterion: max|M-M^T| <= 1.000e-12
+[PASS] Stiffness matrix symmetry
+       measured: 0.0
+       criterion: max|K-K^T| <= 1.000e-12
+[PASS] Mass matrix positive definiteness
+       measured: [6.4603023610629515, 8.977115039016137, 12.062582599920914]
+       criterion: min eig(M) > 1.000e-12
+[PASS] Stiffness matrix positive definiteness
+       measured: [45.265057351068066, 154.70474164065064, 290.0302010082814]
+       criterion: min eig(K) > 1.000e-12
+
+==============================================================================
+PYTHON MODAL SOLUTION
+==============================================================================
+Generalized eigenvalues lambda =
+[ 4.954947427787 18.370154394616 31.895405690805]
+Natural angular frequencies, rad/s =
+[2.22597112016  4.286041809714 5.647601764537]
+Natural frequencies, Hz =
+[0.354274306953 0.682144740315 0.898843737441]
+Mass-normalized mode matrix Phi =
+[[ 0.140928467287 -0.212004329275 -0.136703023314]
+ [ 0.228625220505  0.012458248639  0.242931067767]
+ [ 0.187751888723  0.272434190302 -0.211379083803]]
+Phi^T M Phi =
+[[1.000000000000e+00 2.107328054174e-16 1.113347130171e-16]
+ [2.156826650454e-16 1.000000000000e+00 2.197919921936e-17]
+ [8.920755753314e-17 9.035637857265e-18 1.000000000000e+00]]
+Phi^T K Phi =
+[[ 4.954947427787e+00 -2.460425992010e-15 -2.131953504689e-15]
+ [-2.168048824465e-15  1.837015439462e+01 -2.953731002046e-15]
+ [-6.309025103747e-16 -3.029290668867e-15  3.189540569081e+01]]
+[PASS] Positive generalized eigenvalues
+       measured: [4.954947427787257, 18.37015439461585, 31.895405690805053]
+       criterion: all lambda > 1.000e-12
+[PASS] Mass normalization and orthogonality
+       measured: 2.220446049250313e-16
+       criterion: max|Phi^T M Phi-I| <= 1.000e-10
+[PASS] Stiffness modal orthogonality
+       measured: 9.497576855529546e-17
+       criterion: relative max offdiag(Phi^T K Phi) <= 1.000e-09
+[PASS] Generalized eigenpair residuals
+       measured: [6.079542918216791e-16, 1.97325752875674e-16, 7.615794721315986e-17]
+       criterion: maximum normalized residual <= 1.000e-11
+
+==============================================================================
+PROPORTIONAL DAMPING
+==============================================================================
+Rayleigh alpha = 1.59665740193485478e-02
+Rayleigh beta  = 1.27007143344481412e-03
+C =
+[[ 0.458313889256 -0.107919799402  0.003193314804]
+ [-0.107919799402  0.346910595525 -0.084115028135]
+ [ 0.003193314804 -0.084115028135  0.256191303139]]
+Phi^T C Phi =
+[[ 2.225971120160e-02  1.715224561871e-18 -8.615065283837e-19]
+ [ 1.981953694214e-18  3.929798234392e-02 -6.613088862921e-18]
+ [-1.549555866935e-18 -4.369530898976e-18  5.647601764537e-02]]
+Modal damping ratios =
+[0.005          0.004584414255 0.005         ]
+[PASS] Positive Rayleigh coefficients
+       measured: {'alpha': 0.015966574019348548, 'beta': 0.0012700714334448141}
+       criterion: alpha > 0 and beta > 0
+[PASS] Rayleigh target damping
+       measured: 2.6020852139652106e-18
+       criterion: mode 1 and mode 3 damping-ratio absolute error <= 1.000e-10
+
+==============================================================================
+STATE-SPACE CHECK
+==============================================================================
+State eigenvalues =
+[-0.028238008823+5.647531169074j -0.028238008823-5.647531169074j -0.019648991172+4.28599676992j  -0.019648991172-4.28599676992j
+ -0.011129855601+2.225943295347j -0.011129855601-2.225943295347j]
+[PASS] Damped state-space asymptotic stability
+       measured: -0.011129855600801042
+       criterion: max real(eig(A)) < -1.000e-12
+
+==============================================================================
+STATIC RESPONSE
+==============================================================================
+Direct static displacement =
+[0.007794190054 0.007075332349 0.00329394387 ]
+Complete modal displacement =
+[0.007794190054 0.007075332349 0.00329394387 ]
+Relative error = 9.70298533117036624e-16
+[PASS] Complete modal static reconstruction
+       measured: 9.702985331170366e-16
+       criterion: relative direct/modal error <= 1.000e-11
+
+==============================================================================
+PYTHON FREQUENCY RESPONSE
+==============================================================================
+   0.0500 Hz  real=+2.885569718360e-03  imag=-5.524721209782e-06  abs=2.885575007179e-03
+   0.1000 Hz  real=+3.160000770825e-03  imag=-1.279614686944e-05  abs=3.160026679158e-03
+   0.2000 Hz  real=+4.789106355400e-03  imag=-5.045496194781e-05  abs=4.789372128632e-03
+   0.3500 Hz  real=+1.646650078109e-01  imag=-6.892043442033e-02  abs=1.785065575212e-01
+   0.5500 Hz  real=-9.660785789900e-03  imag=+1.104299931065e-04  abs=9.661416917912e-03
+   0.8000 Hz  real=+9.372869068115e-03  imag=+4.303247890580e-05  abs=9.372967852408e-03
+   1.1000 Hz  real=-3.759691845530e-04  imag=-2.303570669002e-05  abs=3.766742246507e-04
+   1.5000 Hz  real=-3.621789725518e-06  imag=-9.377124456891e-07  abs=3.741211761805e-06
+
+==============================================================================
+OCTAVE CROSS-VALIDATION
+==============================================================================
+Generated: generated/stage2/stage2_verify.m
+--- Octave stdout ---
+OCTAVE_STAGE2_COMPLETED
+Natural frequencies in Hz:
+   3.542743069532991e-01
+   6.821447403145044e-01
+   8.988437374406251e-01
+--- Octave stderr ---
+
+[PASS] Octave execution
+       measured: {'returncode': 0, 'completion_marker': True}
+       criterion: return code 0 and completion marker present
+Octave generalized eigenvalues =
+[ 4.954947427787 18.370154394616 31.895405690805]
+Octave natural frequencies, Hz =
+[0.354274306953 0.682144740315 0.898843737441]
+Frequency relative error =
+1.0495301225628121e-16
+Mass-weighted MAC matrix =
+[[1.000000000000e+00 3.067820259601e-32 1.460586118483e-33]
+ [2.111306148456e-32 1.000000000000e+00 1.681848029298e-32]
+ [9.131171643300e-33 3.173404672480e-31 1.000000000000e+00]]
+Octave Phi^T M Phi =
+[[ 1.000000000000e+00 -3.330669073875e-16 -1.110223024625e-16]
+ [-2.220446049250e-16  1.000000000000e+00  3.885780586188e-16]
+ [-8.326672684689e-17  4.996003610813e-16  1.000000000000e+00]]
+Octave Phi^T K Phi =
+[[ 4.954947427787e+00 -4.884981308351e-15 -6.883382752676e-15]
+ [-4.440892098501e-15  1.837015439462e+01  1.065814103640e-14]
+ [-7.105427357601e-15  8.881784197001e-15  3.189540569081e+01]]
+Octave static displacement =
+[0.007794190054 0.007075332349 0.00329394387 ]
+Static relative error =
+2.6375638717581774e-16
+FRF relative error =
+2.1982464753209386e-16
+[PASS] Python-Octave natural-frequency agreement
+       measured: 1.0495301225628121e-16
+       criterion: relative frequency-vector error <= 1.000e-08
+[PASS] Python-Octave mode-shape MAC
+       measured: [1.0, 1.0, 1.0000000000000002]
+       criterion: minimum paired mass-weighted MAC >= 0.999999990000
+[PASS] Python-Octave static-response agreement
+       measured: 2.6375638717581774e-16
+       criterion: relative static-response error <= 1.000e-08
+[PASS] Python-Octave FRF agreement
+       measured: 2.1982464753209386e-16
+       criterion: relative complex FRF error <= 1.000e-07
+
+==============================================================================
+STAGE 2A GATE SUMMARY
+==============================================================================
+PASS  Mass matrix symmetry
+PASS  Stiffness matrix symmetry
+PASS  Mass matrix positive definiteness
+PASS  Stiffness matrix positive definiteness
+PASS  Positive generalized eigenvalues
+PASS  Mass normalization and orthogonality
+PASS  Stiffness modal orthogonality
+PASS  Generalized eigenpair residuals
+PASS  Positive Rayleigh coefficients
+PASS  Rayleigh target damping
+PASS  Damped state-space asymptotic stability
+PASS  Complete modal static reconstruction
+PASS  Octave execution
+PASS  Python-Octave natural-frequency agreement
+PASS  Python-Octave mode-shape MAC
+PASS  Python-Octave static-response agreement
+PASS  Python-Octave FRF agreement
+
+GATES_PASSED: 17/17
+METRICS_FILE: reports/stage2_metrics.json
+FINAL_ACCEPTANCE_CRITERION_RELATIVE_ERROR: 0.050000
+STAGE2_RESULT: PASS_PROVISIONAL
+PAPER_PARAMETER_GATE: BLOCKED_FOR_NUMERIC_PAPER_MATCH
+PAPER_PARAMETER_GATE_REASON: exact paper 3DOF numeric parameters are not in the available excerpts
