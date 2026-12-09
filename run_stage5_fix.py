@@ -1,47 +1,28 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-NGST reproduction
-Stage 5 fixed: sensitivity, rigid-mode decoupling and conditioning validation.
+NGST reproduction project
+Stage 5 fixed: sensitivity and numerical-conditioning validation.
 
-Suggested filename:
+Save as:
     run_stage5_fix.py
 
-Also save identical content as:
+If GitHub Actions executes only run.py, also save the identical content as:
     run.py
 
-Stage 5 correction
-------------------
-The first Stage 5 run required every parameter sensitivity to be nonzero.
-That gate was physically incorrect for the ACS frequency and ACS damping
-parameters. The rigid-body modal coordinate is decoupled from OPD because:
+Dependency:
+    run_stage5.py must remain in the repository. This fixed runner imports
+    its already validated Stage 4/5 model-building and numerical functions.
+    It does not execute run_stage5.py main().
 
-    Cz * phi_rigid = 0
-    Cy * phi_rigid = 0
-    phi_rigid.T * Bu = 0
+Correction:
+    The initial Stage 5 gate incorrectly required all eight sensitivities
+    to be nonzero. ACS frequency and ACS damping belong to a rigid-body
+    modal coordinate that is unobservable in OPD and absent from the
+    control-actuation path. Their OPD RMS sensitivities must therefore be
+    zero.
 
-The disturbance can excite that mode, but it is unobservable in OPD and does
-not enter the feedback actuation channel. Therefore the ACS frequency and
-damping sensitivities of RMS OPD are analytically zero.
-
-This corrected run:
-
-1. Proves rigid-mode decoupling analytically and with a PBH observability test.
-2. Requires six coupled sensitivities to be nonzero and Richardson-converged.
-3. Requires ACS frequency and damping sensitivities to be numerically zero.
-4. Removes the arbitrary |S_k| > 0.05 gate.
-5. Retains scaled-Lyapunov, time-domain and frequency-domain checks.
-6. Retains Python-Octave cross-validation over 19 realizations.
-7. Records paper ns_k = -0.80913 as pending disturbance-normalization
-   reconciliation rather than comparing it with the current unit-white-noise
-   BPF benchmark.
-
-Reference-code rule
--------------------
-reference_m files are used only for numerical parameters and literature
-targets. They are never imported, executed, translated or copied.
-
-Expected success markers
-------------------------
+Expected success:
     GATES_PASSED: 17/17
     STAGE5_RESULT: PASS_SENSITIVITY_AND_CONDITIONING
     NEXT_AUTHORIZED_STAGE: STAGE6_FULL_ORDER_DISTURBANCE
@@ -49,134 +30,61 @@ Expected success markers
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import platform
 import subprocess
 import sys
 import traceback
-import warnings
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import scipy
-from scipy.integrate import IntegrationWarning, quad
-from scipy.linalg import (
-    eig,
-    eigvals,
-    matrix_balance,
-    solve,
-    solve_continuous_lyapunov,
-)
+from scipy.linalg import eigvals
+
+# Import only the independent Python implementation from the preceding
+# project stage. Importing this module does not execute its main routine.
+import run_stage5 as s5
 
 
 # =============================================================================
-# Paths and configuration
+# Paths and fixed-stage tolerances
 # =============================================================================
 
 ROOT = Path(__file__).resolve().parent
-GENERATED_DIR = ROOT / "generated" / "stage5_fix"
 REPORT_DIR = ROOT / "reports"
+GENERATED_DIR = ROOT / "generated" / "stage5_fix"
 
 METRICS_FILE = REPORT_DIR / "stage5_metrics.json"
 OCTAVE_SCRIPT = GENERATED_DIR / "stage5_fix_verify.m"
-REFERENCE_PARAMETER_FILE = ROOT / "reference_m" / "build_3dof_model.m"
+OCTAVE_RMS_FILE = GENERATED_DIR / "octave_stage5_rms.csv"
+OCTAVE_NEGATIVE_FILE = GENERATED_DIR / "octave_stage5_negflags.csv"
 
-np.set_printoptions(
-    precision=12,
-    suppress=False,
-    linewidth=180,
-)
+SUGGESTED_FILENAME = "run_stage5_fix.py"
 
-FINAL_LITERATURE_ACCEPTANCE_RELATIVE_ERROR = 0.05
 PAPER_NORMALIZED_STIFFNESS_SENSITIVITY = -0.80913
+LITERATURE_DOMINANT_MODE_HZ = 440.0
+LITERATURE_ACCEPTANCE_RELATIVE_ERROR = 0.05
 
 TOL = {
     "symmetry_absolute": 1.0e-9,
     "stiffness_rank_tolerance": 1.0e-5,
     "stable_real_part_upper": -1.0e-10,
     "balanced_lyapunov_backward_residual": 1.0e-10,
-    "negative_variance_relative_roundoff": 1.0e-12,
     "time_vs_lyapunov_relative": 2.0e-7,
     "frequency_vs_lyapunov_relative": 2.0e-5,
     "time_vs_frequency_relative": 2.0e-5,
     "perturbed_three_route_relative": 2.0e-5,
-    "sensitivity_richardson_relative": 5.0e-3,
-    "coupled_sensitivity_nonzero_min_abs": 1.0e-6,
-    "acs_zero_sensitivity_max_abs": 1.0e-9,
-    "acs_perturbed_rms_relative": 1.0e-11,
+    "similarity_invariance_relative": 1.0e-12,
     "decoupling_relative": 1.0e-12,
     "pbh_unobservable_singular_ratio": 1.0e-10,
+    "coupled_sensitivity_nonzero_min_abs": 1.0e-6,
+    "sensitivity_richardson_relative": 5.0e-3,
+    "acs_zero_sensitivity_max_abs": 1.0e-9,
+    "acs_perturbed_rms_relative": 1.0e-11,
     "octave_rms_relative": 1.0e-8,
 }
-
-
-# =============================================================================
-# Paper parameters and assumptions
-# =============================================================================
-
-M_BASE_KG = 200.0
-MIDDLE_MASS_FACTOR = 4.0
-
-YOUNGS_MODULUS_PA = 71.0e9
-CROSS_SECTION_AREA_M2 = 0.001
-REFERENCE_LENGTH_M = 10.0
-
-SPRING_STIFFNESS_N_M = (
-    YOUNGS_MODULUS_PA
-    * CROSS_SECTION_AREA_M2
-    / REFERENCE_LENGTH_M
-)
-
-FLEXIBLE_DAMPING_RATIO = 0.005
-
-ACS_FREQUENCY_HZ = 1.0
-ACS_DAMPING_RATIO = 0.707
-
-OPD_SCALE = 1.0e9
-OPD_SHAPE = np.array(
-    [-1.0, 2.0, -1.0],
-    dtype=float,
-)
-METROLOGY_GAIN = 2.0
-
-PD_PROPORTIONAL_GAIN = 0.01
-PD_DERIVATIVE_GAIN = 0.05
-PD_DERIVATIVE_FILTER_TAU = 0.1
-
-LPF_ROLLOFF_HZ = 100.0
-BPF_RISE_HZ = 1.0
-BPF_ROLLOFF_HZ = 100.0
-
-LITERATURE_CLOSED_LOOP_DOMINANT_HZ = 440.0
-
-MASS_MATRIX = np.diag(
-    [
-        M_BASE_KG,
-        MIDDLE_MASS_FACTOR * M_BASE_KG,
-        M_BASE_KG,
-    ]
-).astype(float)
-
-DISTURBANCE_INPUT = np.array(
-    [0.0, 1.0, 0.0],
-    dtype=float,
-).reshape(3, 1)
-
-CONTROL_INPUT = np.array(
-    [0.0, 1.0, -1.0],
-    dtype=float,
-).reshape(3, 1)
-
-PERFORMANCE_OUTPUT = (
-    OPD_SCALE * OPD_SHAPE
-).reshape(1, 3)
-
-MEASUREMENT_OUTPUT = (
-    METROLOGY_GAIN * PERFORMANCE_OUTPUT
-)
 
 
 # =============================================================================
@@ -190,35 +98,12 @@ def banner(text: str) -> None:
     print("=" * 79)
 
 
-def file_sha256(path: Path) -> str | None:
-    if not path.is_file():
-        return None
-
-    digest = hashlib.sha256()
-
-    with path.open("rb") as handle:
-        for block in iter(
-            lambda: handle.read(1024 * 1024),
-            b"",
-        ):
-            digest.update(block)
-
-    return digest.hexdigest()
-
-
-def scalar_relative_error(
-    reference: float,
-    candidate: float,
-) -> float:
+def relative_error(reference: float, candidate: float) -> float:
     denominator = max(
         abs(float(reference)),
         np.finfo(float).eps,
     )
-
-    return (
-        abs(float(candidate) - float(reference))
-        / denominator
-    )
+    return abs(float(candidate) - float(reference)) / denominator
 
 
 def add_gate(
@@ -234,1105 +119,43 @@ def add_gate(
         "measured": measured,
         "criterion": criterion,
     }
-
     gates.append(gate)
 
     status = "PASS" if passed else "FAIL"
-
     print(f"[{status}] {name}")
     print(f"       measured: {measured}")
     print(f"       criterion: {criterion}")
 
 
-def sorted_complex(values: np.ndarray) -> np.ndarray:
-    values = np.asarray(
-        values,
-        dtype=complex,
-    )
-
-    order = np.lexsort(
-        (
-            values.imag,
-            values.real,
-        )
-    )
-
-    return values[order]
-
-
-def complex_list(
-    values: np.ndarray,
-) -> list[dict[str, float]]:
-    return [
-        {
-            "real": float(value.real),
-            "imag": float(value.imag),
-        }
-        for value in np.asarray(
-            values,
-            dtype=complex,
-        )
-    ]
-
-
-def matrix_to_octave(
-    name: str,
-    matrix: np.ndarray,
-) -> str:
-    array = np.asarray(
-        matrix,
-        dtype=float,
-    )
-
-    if array.ndim == 1:
-        array = array.reshape(-1, 1)
-
-    rows = [
-        " ".join(
-            f"{float(value):.17e}"
-            for value in row
-        )
-        for row in array
-    ]
-
-    body = ";\n    ".join(rows)
-
-    return (
-        f"{name} = [\n"
-        f"    {body}\n"
-        f"];"
-    )
-
-
 def load_csv_vector(path: Path) -> np.ndarray:
     return np.atleast_1d(
-        np.loadtxt(
-            path,
-            delimiter=",",
-        )
+        np.loadtxt(path, delimiter=",")
     ).reshape(-1)
 
 
-# =============================================================================
-# System construction
-# =============================================================================
-
-def stiffness_matrix(
-    scale: float = 1.0,
-) -> np.ndarray:
-    return (
-        scale
-        * SPRING_STIFFNESS_N_M
-        * np.array(
-            [
-                [1.0, -1.0, 0.0],
-                [-1.0, 2.0, -1.0],
-                [0.0, -1.0, 1.0],
-            ],
-            dtype=float,
-        )
-    )
-
-
-def build_open_plant(
-    stiffness_scale: float = 1.0,
-    flexible_damping: float = FLEXIBLE_DAMPING_RATIO,
-    acs_freq_hz: float = ACS_FREQUENCY_HZ,
-    acs_zeta: float = ACS_DAMPING_RATIO,
-) -> dict[str, np.ndarray]:
-    K = stiffness_matrix(
-        stiffness_scale
-    )
-
-    eigenvalues_raw, modes_raw = eig(
-        K,
-        MASS_MATRIX,
-    )
-
-    eigenvalues = np.real(
-        eigenvalues_raw
-    )
-
-    order = np.argsort(
-        eigenvalues
-    )
-
-    eigenvalues = eigenvalues[order]
-    modes = np.real(
-        modes_raw[:, order]
-    )
-
-    for index in range(3):
-        generalized_mass = float(
-            modes[:, index].T
-            @ MASS_MATRIX
-            @ modes[:, index]
-        )
-
-        modes[:, index] /= math.sqrt(
-            generalized_mass
-        )
-
-        # Deterministic modal sign.
-        largest_component = int(
-            np.argmax(
-                np.abs(
-                    modes[:, index]
-                )
-            )
-        )
-
-        if modes[largest_component, index] < 0.0:
-            modes[:, index] *= -1.0
-
-    eigenvalues[
-        np.abs(eigenvalues) <= 1.0e-7
-    ] = 0.0
-
-    omega_raw = np.sqrt(
-        np.maximum(
-            eigenvalues,
-            0.0,
-        )
-    )
-
-    omega = np.array(
-        [
-            2.0 * math.pi * acs_freq_hz,
-            omega_raw[1],
-            omega_raw[2],
-        ],
-        dtype=float,
-    )
-
-    zeta = np.array(
-        [
-            acs_zeta,
-            flexible_damping,
-            flexible_damping,
-        ],
-        dtype=float,
-    )
-
-    A = np.block(
-        [
-            [
-                np.zeros((3, 3)),
-                np.eye(3),
-            ],
-            [
-                -np.diag(omega**2),
-                -np.diag(
-                    2.0 * zeta * omega
-                ),
-            ],
-        ]
-    )
-
-    modal_disturbance = (
-        modes.T
-        @ DISTURBANCE_INPUT
-    )
-
-    modal_control = (
-        modes.T
-        @ CONTROL_INPUT
-    )
-
-    Bw = np.vstack(
-        [
-            np.zeros((3, 1)),
-            modal_disturbance,
-        ]
-    )
-
-    Bu = np.vstack(
-        [
-            np.zeros((3, 1)),
-            modal_control,
-        ]
-    )
-
-    Cz = np.hstack(
-        [
-            PERFORMANCE_OUTPUT @ modes,
-            np.zeros((1, 3)),
-        ]
-    )
-
-    Cy = np.hstack(
-        [
-            MEASUREMENT_OUTPUT @ modes,
-            np.zeros((1, 3)),
-        ]
-    )
-
-    return {
-        "A": A,
-        "Bw": Bw,
-        "Bu": Bu,
-        "Cz": Cz,
-        "Cy": Cy,
-        "omega": omega,
-        "zeta": zeta,
-        "modes": modes,
-        "K": K,
-    }
-
-
-def build_pd_controller(
-    kp: float = PD_PROPORTIONAL_GAIN,
-    kd: float = PD_DERIVATIVE_GAIN,
-    tau: float = PD_DERIVATIVE_FILTER_TAU,
-) -> dict[str, np.ndarray]:
-    return {
-        "Ac": np.array(
-            [[-1.0 / tau]],
-            dtype=float,
-        ),
-        "Bc": np.array(
-            [[1.0]],
-            dtype=float,
-        ),
-        "Cc": np.array(
-            [[-kd / (tau**2)]],
-            dtype=float,
-        ),
-        "Dc": np.array(
-            [[kp + kd / tau]],
-            dtype=float,
-        ),
-    }
-
-
-def build_closed_loop(
-    plant: dict[str, np.ndarray],
-    controller: dict[str, np.ndarray],
-) -> dict[str, np.ndarray]:
-    A = plant["A"]
-    Bw = plant["Bw"]
-    Bu = plant["Bu"]
-    Cz = plant["Cz"]
-    Cy = plant["Cy"]
-
-    Ac = controller["Ac"]
-    Bc = controller["Bc"]
-    Cc = controller["Cc"]
-    Dc = controller["Dc"]
-
-    Acl = np.vstack(
-        [
-            np.hstack(
-                [
-                    A - Bu @ Dc @ Cy,
-                    -Bu @ Cc,
-                ]
-            ),
-            np.hstack(
-                [
-                    Bc @ Cy,
-                    Ac,
-                ]
-            ),
-        ]
-    )
-
-    Bwcl = np.vstack(
-        [
-            Bw,
-            np.zeros((1, 1)),
-        ]
-    )
-
-    Czcl = np.hstack(
-        [
-            Cz,
-            np.zeros((1, 1)),
-        ]
-    )
-
-    Cycl = np.hstack(
-        [
-            Cy,
-            np.zeros((1, 1)),
-        ]
-    )
-
-    return {
-        "A": Acl,
-        "Bw": Bwcl,
-        "Cz": Czcl,
-        "Cy": Cycl,
-    }
-
-
-def build_lpf(
-    rolloff_hz: float = LPF_ROLLOFF_HZ,
-) -> dict[str, np.ndarray]:
-    omega = (
-        2.0
-        * math.pi
-        * rolloff_hz
-    )
-
-    return {
-        "A": np.array(
-            [[-omega]],
-            dtype=float,
-        ),
-        "B": np.array(
-            [[1.0]],
-            dtype=float,
-        ),
-        "C": np.array(
-            [[omega]],
-            dtype=float,
-        ),
-        "D": np.array(
-            [[0.0]],
-            dtype=float,
-        ),
-    }
-
-
-def build_bpf(
-    rise_hz: float = BPF_RISE_HZ,
-    rolloff_hz: float = BPF_ROLLOFF_HZ,
-) -> dict[str, np.ndarray]:
-    omega_rise = (
-        2.0
-        * math.pi
-        * rise_hz
-    )
-
-    omega_rolloff = (
-        2.0
-        * math.pi
-        * rolloff_hz
-    )
-
-    return {
-        "A": np.array(
-            [
-                [0.0, 1.0],
-                [
-                    -omega_rise * omega_rolloff,
-                    -(omega_rise + omega_rolloff),
-                ],
-            ],
-            dtype=float,
-        ),
-        "B": np.array(
-            [
-                [0.0],
-                [1.0],
-            ],
-            dtype=float,
-        ),
-        "C": np.array(
-            [[0.0, omega_rolloff]],
-            dtype=float,
-        ),
-        "D": np.array(
-            [[0.0]],
-            dtype=float,
-        ),
-    }
-
-
-def augment(
-    base: dict[str, np.ndarray],
-    disturbance_filter: dict[str, np.ndarray],
-) -> dict[str, np.ndarray]:
-    Af = disturbance_filter["A"]
-    Bf = disturbance_filter["B"]
-    Cf = disturbance_filter["C"]
-    Df = disturbance_filter["D"]
-
-    Ap = base["A"]
-    Bp = base["B"]
-    Cp = base["C"]
-    Dp = base["D"]
-
-    filter_states = Af.shape[0]
-    plant_states = Ap.shape[0]
-
-    A_augmented = np.block(
-        [
-            [
-                Af,
-                np.zeros(
-                    (
-                        filter_states,
-                        plant_states,
-                    )
-                ),
-            ],
-            [
-                Bp @ Cf,
-                Ap,
-            ],
-        ]
-    )
-
-    B_augmented = np.vstack(
-        [
-            Bf,
-            Bp @ Df,
-        ]
-    )
-
-    C_augmented = np.hstack(
-        [
-            Dp @ Cf,
-            Cp,
-        ]
-    )
-
-    D_augmented = Dp @ Df
-
-    return {
-        "A": A_augmented,
-        "B": B_augmented,
-        "C": C_augmented,
-        "D": D_augmented,
-    }
-
-
-def build_bpf_czd(
-    stiffness_scale: float = 1.0,
-    flexible_damping: float = FLEXIBLE_DAMPING_RATIO,
-    acs_freq_hz: float = ACS_FREQUENCY_HZ,
-    acs_zeta: float = ACS_DAMPING_RATIO,
-    kp: float = PD_PROPORTIONAL_GAIN,
-    kd: float = PD_DERIVATIVE_GAIN,
-    bpf_rise_hz: float = BPF_RISE_HZ,
-    bpf_rolloff_hz: float = BPF_ROLLOFF_HZ,
-) -> dict[str, np.ndarray]:
-    plant = build_open_plant(
-        stiffness_scale=stiffness_scale,
-        flexible_damping=flexible_damping,
-        acs_freq_hz=acs_freq_hz,
-        acs_zeta=acs_zeta,
-    )
-
-    controller = build_pd_controller(
-        kp=kp,
-        kd=kd,
-    )
-
-    closed = build_closed_loop(
-        plant,
-        controller,
-    )
-
-    czw = {
-        "A": closed["A"],
-        "B": closed["Bw"],
-        "C": closed["Cz"],
-        "D": np.zeros((1, 1)),
-    }
-
-    return augment(
-        czw,
-        build_bpf(
-            rise_hz=bpf_rise_hz,
-            rolloff_hz=bpf_rolloff_hz,
-        ),
-    )
-
-
-def build_all_six(
-    stiffness_scale: float = 1.0,
-    flexible_damping: float = FLEXIBLE_DAMPING_RATIO,
-) -> dict[str, dict[str, np.ndarray]]:
-    plant = build_open_plant(
-        stiffness_scale=stiffness_scale,
-        flexible_damping=flexible_damping,
-    )
-
-    controller = build_pd_controller()
-
-    closed = build_closed_loop(
-        plant,
-        controller,
-    )
-
-    ozw = {
-        "A": plant["A"],
-        "B": plant["Bw"],
-        "C": plant["Cz"],
-        "D": np.zeros((1, 1)),
-    }
-
-    czw = {
-        "A": closed["A"],
-        "B": closed["Bw"],
-        "C": closed["Cz"],
-        "D": np.zeros((1, 1)),
-    }
-
-    lpf = build_lpf()
-    bpf = build_bpf()
-
-    return {
-        "ozw": ozw,
-        "czw": czw,
-        "lpf_ozd": augment(ozw, lpf),
-        "lpf_czd": augment(czw, lpf),
-        "bpf_ozd": augment(ozw, bpf),
-        "bpf_czd": augment(czw, bpf),
-    }
+def finite_float(value: Any) -> float:
+    result = float(value)
+    if not np.isfinite(result):
+        raise FloatingPointError(f"Non-finite value encountered: {result}")
+    return result
 
 
 # =============================================================================
-# Scaled Lyapunov route
-# =============================================================================
-
-def scaled_lyapunov_rms(
-    system: dict[str, np.ndarray],
-) -> dict[str, Any]:
-    A = np.asarray(
-        system["A"],
-        dtype=float,
-    )
-    B = np.asarray(
-        system["B"],
-        dtype=float,
-    )
-    C = np.asarray(
-        system["C"],
-        dtype=float,
-    )
-    D = np.asarray(
-        system["D"],
-        dtype=float,
-    )
-
-    if np.linalg.norm(D) > 1.0e-14:
-        raise ValueError(
-            "H2 RMS is infinite for nonzero D."
-        )
-
-    A_balanced, T = matrix_balance(
-        A,
-        permute=False,
-        scale=True,
-        separate=False,
-        overwrite_a=False,
-    )
-
-    B_balanced = solve(
-        T,
-        B,
-        assume_a="gen",
-    )
-
-    C_balanced = C @ T
-
-    Q = (
-        B_balanced
-        @ B_balanced.T
-    )
-
-    P = solve_continuous_lyapunov(
-        A_balanced,
-        -Q,
-    )
-
-    P = 0.5 * (
-        P + P.T
-    )
-
-    variance_raw = float(
-        np.real(
-            (
-                C_balanced
-                @ P
-                @ C_balanced.T
-            )[0, 0]
-        )
-    )
-
-    variance_scale = max(
-        float(
-            np.linalg.norm(C_balanced) ** 2
-            * np.linalg.norm(P)
-        ),
-        1.0,
-    )
-
-    allowed_negative = (
-        TOL[
-            "negative_variance_relative_roundoff"
-        ]
-        * variance_scale
-    )
-
-    materially_negative = (
-        variance_raw < -allowed_negative
-    )
-
-    if materially_negative:
-        raise FloatingPointError(
-            "Materially negative Lyapunov variance: "
-            f"{variance_raw:.17e}"
-        )
-
-    variance = max(
-        variance_raw,
-        0.0,
-    )
-
-    AP = A_balanced @ P
-    PAT = P @ A_balanced.T
-
-    residual = (
-        AP
-        + PAT
-        + Q
-    )
-
-    residual_denominator = max(
-        float(
-            np.linalg.norm(AP)
-            + np.linalg.norm(PAT)
-            + np.linalg.norm(Q)
-        ),
-        np.finfo(float).eps,
-    )
-
-    backward_residual = (
-        float(
-            np.linalg.norm(residual)
-        )
-        / residual_denominator
-    )
-
-    return {
-        "rms": math.sqrt(variance),
-        "variance": variance,
-        "variance_raw": variance_raw,
-        "materially_negative": materially_negative,
-        "backward_residual": backward_residual,
-        "A_balanced": A_balanced,
-        "B_balanced": B_balanced,
-        "C_balanced": C_balanced,
-        "T": T,
-        "condition_before": float(
-            np.linalg.cond(A)
-        ),
-        "condition_after": float(
-            np.linalg.cond(A_balanced)
-        ),
-    }
-
-
-# =============================================================================
-# Independent RMS routes
-# =============================================================================
-
-def state_space_response(
-    system: dict[str, np.ndarray],
-    omega: float,
-) -> complex:
-    A = system["A"]
-    B = system["B"]
-    C = system["C"]
-    D = system["D"]
-
-    state_count = A.shape[0]
-
-    return complex(
-        (
-            C
-            @ np.linalg.solve(
-                1j * omega * np.eye(state_count) - A,
-                B,
-            )
-            + D
-        )[0, 0]
-    )
-
-
-def frequency_rms(
-    system: dict[str, np.ndarray],
-) -> dict[str, Any]:
-    breakpoints_hz = [
-        0.0,
-        0.005,
-        0.01,
-        0.02,
-        0.05,
-        0.1,
-        0.2,
-        0.5,
-        0.8,
-        1.0,
-        1.2,
-        2.0,
-        5.0,
-        10.0,
-        20.0,
-        25.0,
-        28.0,
-        29.0,
-        29.8,
-        29.99,
-        30.2,
-        32.0,
-        35.0,
-        36.2,
-        36.73,
-        37.2,
-        40.0,
-        50.0,
-        80.0,
-        100.0,
-        150.0,
-        300.0,
-        400.0,
-        430.0,
-        440.0,
-        450.0,
-        500.0,
-        700.0,
-        1000.0,
-        2000.0,
-        5000.0,
-        10000.0,
-    ]
-
-    breakpoints = [
-        2.0 * math.pi * value
-        for value in breakpoints_hz
-    ]
-
-    def integrand(
-        omega: float,
-    ) -> float:
-        return float(
-            abs(
-                state_space_response(
-                    system,
-                    omega,
-                )
-            ) ** 2
-        )
-
-    integral = 0.0
-    estimated_error = 0.0
-    integration_warnings: list[str] = []
-
-    with warnings.catch_warnings(
-        record=True
-    ) as recorded:
-        warnings.simplefilter(
-            "always",
-            IntegrationWarning,
-        )
-
-        for low, high in zip(
-            breakpoints[:-1],
-            breakpoints[1:],
-        ):
-            value, error = quad(
-                integrand,
-                low,
-                high,
-                epsabs=1.0e-5,
-                epsrel=2.0e-9,
-                limit=400,
-            )
-
-            integral += value
-            estimated_error += error
-
-        value, error = quad(
-            integrand,
-            breakpoints[-1],
-            2.0 * math.pi * 1.0e6,
-            epsabs=1.0e-5,
-            epsrel=2.0e-9,
-            limit=400,
-        )
-
-        integral += value
-        estimated_error += error
-
-        integration_warnings = [
-            str(item.message)
-            for item in recorded
-        ]
-
-    variance = max(
-        integral / math.pi,
-        0.0,
-    )
-
-    return {
-        "rms": math.sqrt(variance),
-        "variance": variance,
-        "estimated_error": estimated_error,
-        "warnings": integration_warnings,
-    }
-
-
-def time_impulse_energy_rms(
-    system: dict[str, np.ndarray],
-) -> dict[str, float]:
-    A = system["A"]
-    B = system["B"]
-    C = system["C"]
-    D = system["D"]
-
-    if np.linalg.norm(D) > 1.0e-14:
-        raise ValueError(
-            "Impulse-energy RMS is infinite for nonzero D."
-        )
-
-    eigenvalues, eigenvectors = np.linalg.eig(
-        A
-    )
-
-    modal_input = solve(
-        eigenvectors,
-        B,
-        assume_a="gen",
-    )
-
-    modal_output = (
-        C @ eigenvectors
-    )
-
-    coefficients = (
-        modal_output.reshape(-1)
-        * modal_input.reshape(-1)
-    ).astype(complex)
-
-    energy = 0.0 + 0.0j
-
-    for row in range(len(eigenvalues)):
-        for column in range(len(eigenvalues)):
-            energy += (
-                coefficients[row]
-                * coefficients[column]
-                / -(
-                    eigenvalues[row]
-                    + eigenvalues[column]
-                )
-            )
-
-    energy_real = float(
-        np.real(energy)
-    )
-
-    imaginary_leakage = float(
-        abs(
-            np.imag(energy)
-        )
-    )
-
-    if (
-        energy_real < 0.0
-        and abs(energy_real)
-        <= 1.0e-12
-    ):
-        energy_real = 0.0
-
-    if energy_real < 0.0:
-        raise FloatingPointError(
-            "Negative impulse energy: "
-            f"{energy_real:.17e}"
-        )
-
-    return {
-        "rms": math.sqrt(energy_real),
-        "variance": energy_real,
-        "imaginary_leakage": imaginary_leakage,
-        "eigenvector_condition": float(
-            np.linalg.cond(eigenvectors)
-        ),
-    }
-
-
-# =============================================================================
-# Rigid-mode decoupling proof
-# =============================================================================
-
-def rigid_mode_decoupling() -> dict[str, Any]:
-    plant = build_open_plant()
-    controller = build_pd_controller()
-    closed = build_closed_loop(
-        plant,
-        controller,
-    )
-
-    phi_rigid = plant["modes"][:, 0]
-
-    cz_phi = float(
-        (
-            PERFORMANCE_OUTPUT
-            @ phi_rigid.reshape(3, 1)
-        )[0, 0]
-    )
-
-    cy_phi = float(
-        (
-            MEASUREMENT_OUTPUT
-            @ phi_rigid.reshape(3, 1)
-        )[0, 0]
-    )
-
-    phi_bu = float(
-        (
-            phi_rigid.reshape(1, 3)
-            @ CONTROL_INPUT
-        )[0, 0]
-    )
-
-    cz_relative = (
-        abs(cz_phi)
-        / max(
-            float(
-                np.linalg.norm(
-                    PERFORMANCE_OUTPUT
-                )
-                * np.linalg.norm(
-                    phi_rigid
-                )
-            ),
-            np.finfo(float).eps,
-        )
-    )
-
-    cy_relative = (
-        abs(cy_phi)
-        / max(
-            float(
-                np.linalg.norm(
-                    MEASUREMENT_OUTPUT
-                )
-                * np.linalg.norm(
-                    phi_rigid
-                )
-            ),
-            np.finfo(float).eps,
-        )
-    )
-
-    bu_relative = (
-        abs(phi_bu)
-        / max(
-            float(
-                np.linalg.norm(
-                    CONTROL_INPUT
-                )
-                * np.linalg.norm(
-                    phi_rigid
-                )
-            ),
-            np.finfo(float).eps,
-        )
-    )
-
-    # The closed-loop rigid-mode poles equal the roots of:
-    # s^2 + 2*zeta*w*s + w^2 = 0.
-    omega = (
-        2.0
-        * math.pi
-        * ACS_FREQUENCY_HZ
-    )
-
-    rigid_polynomial_roots = np.roots(
-        [
-            1.0,
-            2.0 * ACS_DAMPING_RATIO * omega,
-            omega**2,
-        ]
-    )
-
-    Acl = closed["A"]
-    Ccl = closed["Cz"]
-    n = Acl.shape[0]
-
-    pbh_results: list[dict[str, float]] = []
-
-    for pole in rigid_polynomial_roots:
-        pbh_matrix = np.vstack(
-            [
-                pole * np.eye(n) - Acl,
-                Ccl,
-            ]
-        )
-
-        singular_values = np.linalg.svd(
-            pbh_matrix,
-            compute_uv=False,
-        )
-
-        singular_ratio = (
-            float(
-                singular_values[-1]
-            )
-            / max(
-                float(
-                    singular_values[0]
-                ),
-                np.finfo(float).eps,
-            )
-        )
-
-        pbh_results.append(
-            {
-                "pole_real": float(
-                    np.real(pole)
-                ),
-                "pole_imag": float(
-                    np.imag(pole)
-                ),
-                "smallest_singular_value": float(
-                    singular_values[-1]
-                ),
-                "largest_singular_value": float(
-                    singular_values[0]
-                ),
-                "singular_ratio": singular_ratio,
-            }
-        )
-
-    return {
-        "phi_rigid": phi_rigid.tolist(),
-        "Cz_phi": cz_phi,
-        "Cy_phi": cy_phi,
-        "phiT_Bu": phi_bu,
-        "Cz_phi_relative": cz_relative,
-        "Cy_phi_relative": cy_relative,
-        "phiT_Bu_relative": bu_relative,
-        "pbh": pbh_results,
-        "max_pbh_singular_ratio": max(
-            item["singular_ratio"]
-            for item in pbh_results
-        ),
-    }
-
-
-# =============================================================================
-# Sensitivity analysis
+# Model parameter map
 # =============================================================================
 
 BASE_PARAMETERS = {
     "stiffness_scale": 1.0,
-    "flexible_damping": FLEXIBLE_DAMPING_RATIO,
-    "acs_freq_hz": ACS_FREQUENCY_HZ,
-    "acs_zeta": ACS_DAMPING_RATIO,
-    "kp": PD_PROPORTIONAL_GAIN,
-    "kd": PD_DERIVATIVE_GAIN,
-    "bpf_rise_hz": BPF_RISE_HZ,
-    "bpf_rolloff_hz": BPF_ROLLOFF_HZ,
+    "flexible_damping": s5.FLEXIBLE_DAMPING_RATIO,
+    "acs_freq_hz": s5.ACS_FREQUENCY_HZ,
+    "acs_zeta": s5.ACS_DAMPING_RATIO,
+    "kp": s5.PD_PROPORTIONAL_GAIN,
+    "kd": s5.PD_DERIVATIVE_GAIN,
+    "bpf_rise_hz": s5.BPF_RISE_HZ,
+    "bpf_rolloff_hz": s5.BPF_ROLLOFF_HZ,
 }
 
-SENSITIVITY_PARAMETERS = [
+PARAMETER_DEFINITIONS = [
     {
         "name": "stiffness_k",
         "keyword": "stiffness_scale",
@@ -1384,60 +207,164 @@ SENSITIVITY_PARAMETERS = [
 ]
 
 
-def rms_at_parameters(
+def build_benchmark(
     overrides: dict[str, float] | None = None,
-) -> float:
-    parameters = dict(
-        BASE_PARAMETERS
-    )
+) -> dict[str, np.ndarray]:
+    parameters = dict(BASE_PARAMETERS)
 
     if overrides:
-        parameters.update(
-            overrides
-        )
+        parameters.update(overrides)
 
-    return float(
-        scaled_lyapunov_rms(
-            build_bpf_czd(
-                **parameters
-            )
-        )["rms"]
+    return s5.build_bpf_czd(**parameters)
+
+
+def scaled_rms(
+    overrides: dict[str, float] | None = None,
+) -> float:
+    result = s5.scaled_lyapunov_rms(
+        build_benchmark(overrides)
+    )
+    return finite_float(result["rms"])
+
+
+# =============================================================================
+# Rigid-mode decoupling proof
+# =============================================================================
+
+def rigid_mode_decoupling() -> dict[str, Any]:
+    plant = s5.build_open_plant()
+    controller = s5.build_pd_controller()
+    closed = s5.build_closed_loop(plant, controller)
+
+    phi_rigid = np.asarray(
+        plant["modes"][:, 0],
+        dtype=float,
+    ).reshape(3, 1)
+
+    cz_phi = finite_float(
+        (s5.PERFORMANCE_OUTPUT @ phi_rigid)[0, 0]
+    )
+    cy_phi = finite_float(
+        (s5.MEASUREMENT_OUTPUT @ phi_rigid)[0, 0]
+    )
+    phi_bu = finite_float(
+        (phi_rigid.T @ s5.CONTROL_INPUT)[0, 0]
     )
 
+    cz_scale = max(
+        float(
+            np.linalg.norm(s5.PERFORMANCE_OUTPUT)
+            * np.linalg.norm(phi_rigid)
+        ),
+        np.finfo(float).eps,
+    )
+    cy_scale = max(
+        float(
+            np.linalg.norm(s5.MEASUREMENT_OUTPUT)
+            * np.linalg.norm(phi_rigid)
+        ),
+        np.finfo(float).eps,
+    )
+    bu_scale = max(
+        float(
+            np.linalg.norm(s5.CONTROL_INPUT)
+            * np.linalg.norm(phi_rigid)
+        ),
+        np.finfo(float).eps,
+    )
 
-def sensitivity_point(
+    cz_relative = abs(cz_phi) / cz_scale
+    cy_relative = abs(cy_phi) / cy_scale
+    bu_relative = abs(phi_bu) / bu_scale
+
+    # The rigid modal coordinate is the first second-order oscillator.
+    omega = 2.0 * math.pi * s5.ACS_FREQUENCY_HZ
+    zeta = s5.ACS_DAMPING_RATIO
+
+    rigid_poles = np.roots(
+        [
+            1.0,
+            2.0 * zeta * omega,
+            omega**2,
+        ]
+    )
+
+    acl = np.asarray(closed["A"], dtype=float)
+    ccl = np.asarray(closed["Cz"], dtype=float)
+    state_count = acl.shape[0]
+
+    pbh_results: list[dict[str, float]] = []
+
+    for pole in rigid_poles:
+        pbh_matrix = np.vstack(
+            [
+                pole * np.eye(state_count) - acl,
+                ccl,
+            ]
+        )
+
+        singular_values = np.linalg.svd(
+            pbh_matrix,
+            compute_uv=False,
+        )
+
+        ratio = finite_float(
+            singular_values[-1]
+            / max(
+                singular_values[0],
+                np.finfo(float).eps,
+            )
+        )
+
+        pbh_results.append(
+            {
+                "pole_real": float(np.real(pole)),
+                "pole_imag": float(np.imag(pole)),
+                "smallest_singular_value": float(
+                    singular_values[-1]
+                ),
+                "largest_singular_value": float(
+                    singular_values[0]
+                ),
+                "singular_ratio": ratio,
+            }
+        )
+
+    return {
+        "rigid_mode_vector": phi_rigid.reshape(-1).tolist(),
+        "Cz_phi": cz_phi,
+        "Cy_phi": cy_phi,
+        "phiT_Bu": phi_bu,
+        "Cz_phi_relative": cz_relative,
+        "Cy_phi_relative": cy_relative,
+        "phiT_Bu_relative": bu_relative,
+        "pbh": pbh_results,
+        "maximum_pbh_singular_ratio": max(
+            item["singular_ratio"]
+            for item in pbh_results
+        ),
+    }
+
+
+# =============================================================================
+# Corrected sensitivity analysis
+# =============================================================================
+
+def central_difference(
     keyword: str,
     base_value: float,
     relative_step: float,
 ) -> dict[str, float]:
-    plus_value = (
-        base_value
-        * (1.0 + relative_step)
-    )
+    plus_value = base_value * (1.0 + relative_step)
+    minus_value = base_value * (1.0 - relative_step)
 
-    minus_value = (
-        base_value
-        * (1.0 - relative_step)
-    )
-
-    rms_plus = rms_at_parameters(
-        {
-            keyword: plus_value,
-        }
-    )
-
-    rms_minus = rms_at_parameters(
-        {
-            keyword: minus_value,
-        }
-    )
+    rms_plus = scaled_rms({keyword: plus_value})
+    rms_minus = scaled_rms({keyword: minus_value})
 
     derivative = (
         rms_plus - rms_minus
     ) / (
-        2.0
-        * base_value
-        * relative_step
+        2.0 * base_value * relative_step
     )
 
     return {
@@ -1446,36 +373,31 @@ def sensitivity_point(
         "minus_value": minus_value,
         "rms_plus": rms_plus,
         "rms_minus": rms_minus,
-        "derivative": derivative,
+        "derivative": finite_float(derivative),
     }
 
 
-def sensitivity_analysis() -> dict[str, Any]:
-    base_rms = rms_at_parameters()
-
+def run_sensitivity_analysis() -> dict[str, Any]:
+    base_rms = scaled_rms()
     results: dict[str, Any] = {}
 
-    for definition in SENSITIVITY_PARAMETERS:
+    for definition in PARAMETER_DEFINITIONS:
         name = definition["name"]
         keyword = definition["keyword"]
         parameter_class = definition["class"]
-        base_value = float(
-            BASE_PARAMETERS[keyword]
-        )
+        base_value = float(BASE_PARAMETERS[keyword])
 
-        point_002 = sensitivity_point(
+        point_002 = central_difference(
             keyword,
             base_value,
             0.02,
         )
-
-        point_001 = sensitivity_point(
+        point_001 = central_difference(
             keyword,
             base_value,
             0.01,
         )
-
-        point_0005 = sensitivity_point(
+        point_0005 = central_difference(
             keyword,
             base_value,
             0.005,
@@ -1496,7 +418,6 @@ def sensitivity_analysis() -> dict[str, Any]:
             / base_rms
             * derivative_richardson_coarse
         )
-
         sensitivity_fine = (
             base_value
             / base_rms
@@ -1504,17 +425,16 @@ def sensitivity_analysis() -> dict[str, Any]:
         )
 
         if parameter_class == "coupled":
-            convergence_error = (
-                scalar_relative_error(
-                    sensitivity_fine,
-                    sensitivity_coarse,
-                )
+            convergence = relative_error(
+                sensitivity_coarse,
+                sensitivity_fine,
             )
         else:
-            # Relative error between two near-zero values is not meaningful.
-            convergence_error = None
+            # A relative comparison between two roundoff-level values is
+            # meaningless, so decoupled parameters use absolute zero gates.
+            convergence = None
 
-        all_perturbed_rms = [
+        perturbed_rms_values = [
             point_002["rms_plus"],
             point_002["rms_minus"],
             point_001["rms_plus"],
@@ -1524,11 +444,8 @@ def sensitivity_analysis() -> dict[str, Any]:
         ]
 
         maximum_rms_change = max(
-            scalar_relative_error(
-                base_rms,
-                value,
-            )
-            for value in all_perturbed_rms
+            relative_error(base_rms, value)
+            for value in perturbed_rms_values
         )
 
         results[name] = {
@@ -1539,22 +456,24 @@ def sensitivity_analysis() -> dict[str, Any]:
             "point_0p02": point_002,
             "point_0p01": point_001,
             "point_0p005": point_0005,
-            "derivative_richardson_coarse": (
+            "derivative_richardson_coarse": finite_float(
                 derivative_richardson_coarse
             ),
-            "derivative_richardson_fine": (
+            "derivative_richardson_fine": finite_float(
                 derivative_richardson_fine
             ),
-            "dimensionless_sensitivity": (
+            "dimensionless_sensitivity": finite_float(
                 sensitivity_coarse
             ),
-            "dimensionless_sensitivity_fine": (
+            "dimensionless_sensitivity_fine": finite_float(
                 sensitivity_fine
             ),
             "convergence_relative_error": (
-                convergence_error
+                None
+                if convergence is None
+                else finite_float(convergence)
             ),
-            "maximum_perturbed_rms_relative_change": (
+            "maximum_perturbed_rms_relative_change": finite_float(
                 maximum_rms_change
             ),
         }
@@ -1566,278 +485,164 @@ def sensitivity_analysis() -> dict[str, Any]:
 
 
 # =============================================================================
-# Octave verification
+# Python-Octave cross-validation
 # =============================================================================
 
-def write_octave_script(
-    cases: dict[str, dict[str, Any]],
-) -> None:
-    lines = [
-        "% Auto-generated Stage 5 fixed verification.",
-        "% Does not execute reference_m.",
-        "% Python supplies balanced A, B and C only.",
-        "% Octave independently solves each Lyapunov equation.",
-        "",
-        "clear;",
-        "clc;",
-        "format long e;",
-        "",
-        "try",
-        "    pkg load control;",
-        "catch",
-        "end",
-        "",
-        "output_dir = fileparts(mfilename('fullpath'));",
-        "",
-    ]
+def create_octave_cases() -> tuple[
+    dict[str, dict[str, Any]],
+    dict[str, dict[str, Any]],
+]:
+    octave_cases: dict[str, dict[str, Any]] = {}
+    audit_results: dict[str, dict[str, Any]] = {}
 
-    names = list(
-        cases.keys()
-    )
+    def register(
+        name: str,
+        system: dict[str, np.ndarray],
+    ) -> None:
+        result = s5.scaled_lyapunov_rms(system)
 
-    for name in names:
-        case = cases[name]
+        octave_cases[name] = {
+            "A_balanced": result["A_balanced"],
+            "B_balanced": result["B_balanced"],
+            "C_balanced": result["C_balanced"],
+            "python_rms": finite_float(result["rms"]),
+        }
 
-        lines.append(
-            matrix_to_octave(
-                f"A_{name}",
-                case["A_balanced"],
-            )
-        )
-
-        lines.append(
-            matrix_to_octave(
-                f"B_{name}",
-                case["B_balanced"],
-            )
-        )
-
-        lines.append(
-            matrix_to_octave(
-                f"C_{name}",
-                case["C_balanced"],
-            )
-        )
-
-        lines.append("")
-
-    name_literal = "; ".join(
-        f"'{name}'"
-        for name in names
-    )
-
-    lines.extend(
-        [
-            f"names = {{ {name_literal} }};",
-            "count = length(names);",
-            "rms_values = zeros(count, 1);",
-            "negative_flags = zeros(count, 1);",
-            "residual_values = zeros(count, 1);",
-            "",
-            "for idx = 1:count",
-            "    name = names{idx};",
-            "    A = eval(['A_' name]);",
-            "    B = eval(['B_' name]);",
-            "    C = eval(['C_' name]);",
-            "",
-            "    Q = B * B';",
-            "    P = lyap(A, Q);",
-            "    P = 0.5 * (P + P');",
-            "",
-            "    variance_raw = real(C * P * C');",
-            "    variance_scale = max((norm(C, 'fro')^2) * norm(P, 'fro'), 1.0);",
-            (
-                "    allowed_negative = "
-                f"{TOL['negative_variance_relative_roundoff']:.17e}"
-                " * variance_scale;"
+        audit_results[name] = {
+            "rms": finite_float(result["rms"]),
+            "variance": finite_float(result["variance"]),
+            "variance_raw": finite_float(result["variance_raw"]),
+            "balanced_backward_residual": finite_float(
+                result["balanced_backward_residual"]
             ),
-            "",
-            "    if variance_raw < -allowed_negative",
-            "        negative_flags(idx) = 1;",
-            "        rms_values(idx) = NaN;",
-            "    elseif variance_raw < 0.0",
-            "        rms_values(idx) = 0.0;",
-            "    else",
-            "        rms_values(idx) = sqrt(variance_raw);",
-            "    end",
-            "",
-            "    AP = A * P;",
-            "    PAT = P * A';",
-            "    residual = AP + PAT + Q;",
-            "    denominator = max(norm(AP, 'fro') + norm(PAT, 'fro') + norm(Q, 'fro'), eps);",
-            "    residual_values(idx) = norm(residual, 'fro') / denominator;",
-            "end",
-            "",
-            "dlmwrite(fullfile(output_dir, 'octave_stage5_fix_rms.csv'), ...",
-            "         rms_values, 'delimiter', ',', 'precision', '%.17e');",
-            "",
-            "dlmwrite(fullfile(output_dir, 'octave_stage5_fix_negative.csv'), ...",
-            "         negative_flags, 'delimiter', ',', 'precision', '%.17e');",
-            "",
-            "dlmwrite(fullfile(output_dir, 'octave_stage5_fix_residual.csv'), ...",
-            "         residual_values, 'delimiter', ',', 'precision', '%.17e');",
-            "",
-            "disp('OCTAVE_STAGE5_FIX_COMPLETED');",
-            "disp(rms_values);",
-        ]
+        }
+
+    register(
+        "nominal",
+        build_benchmark(),
     )
 
-    OCTAVE_SCRIPT.write_text(
-        "\n".join(lines),
-        encoding="utf-8",
+    # Two points for each of the eight sensitivity parameters.
+    for definition in PARAMETER_DEFINITIONS:
+        name = definition["name"]
+        keyword = definition["keyword"]
+        base_value = float(BASE_PARAMETERS[keyword])
+
+        for suffix, relative_step in [
+            ("p", 0.02),
+            ("m", -0.02),
+        ]:
+            register(
+                f"{name}_{suffix}",
+                build_benchmark(
+                    {
+                        keyword: (
+                            base_value
+                            * (1.0 + relative_step)
+                        )
+                    }
+                ),
+            )
+
+    # Two conditioning points, giving 19 total realizations.
+    register(
+        "stiffness_plus_5pct",
+        build_benchmark(
+            {"stiffness_scale": 1.05}
+        ),
     )
+    register(
+        "stiffness_minus_5pct",
+        build_benchmark(
+            {"stiffness_scale": 0.95}
+        ),
+    )
+
+    return octave_cases, audit_results
 
 
 # =============================================================================
-# Main
+# Main validation
 # =============================================================================
 
 def main() -> int:
-    GENERATED_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    REPORT_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    GENERATED_DIR.mkdir(parents=True, exist_ok=True)
 
     gates: list[dict[str, Any]] = []
-
-    reference_sha256 = file_sha256(
-        REFERENCE_PARAMETER_FILE
-    )
 
     metrics: dict[str, Any] = {
         "stage": "5",
         "stage_variant": "FIXED_RIGID_MODE_DECOUPLING",
-        "suggested_filename": "run_stage5_fix.py",
         "stage_name": (
-            "Sensitivity, rigid-mode decoupling "
-            "and numerical conditioning"
+            "Sensitivity analysis and numerical conditioning"
         ),
+        "suggested_filename": SUGGESTED_FILENAME,
         "implementation": (
-            "INDEPENDENT_PYTHON_AND_GENERATED_OCTAVE"
+            "INDEPENDENT_PYTHON_WITH_GENERATED_OCTAVE_CROSS_CHECK"
         ),
-        "reference_code_usage": "PARAMETERS_ONLY",
+        "reference_code_usage": (
+            "NUMERICAL_PARAMETERS_AND_LITERATURE_TARGETS_ONLY"
+        ),
+        "physical_model_failure": False,
         "environment": {
             "python": sys.version.split()[0],
             "platform": platform.platform(),
             "numpy": np.__version__,
             "scipy": scipy.__version__,
         },
-        "parameter_source": {
-            "file": (
-                str(
-                    REFERENCE_PARAMETER_FILE.relative_to(
-                        ROOT
-                    )
-                )
-                if REFERENCE_PARAMETER_FILE.exists()
-                else str(REFERENCE_PARAMETER_FILE)
-            ),
-            "exists": REFERENCE_PARAMETER_FILE.is_file(),
-            "sha256": reference_sha256,
-            "usage": (
-                "Numerical parameters and literature targets only; "
-                "never imported or executed."
-            ),
-        },
+        "tolerances": TOL,
         "documented_assumptions": [
             (
-                "The principal Stage 5 performance system is the "
-                "nine-state BPF closed-loop disturbance-to-OPD model."
+                "The nine-state bpf_czd system remains the Stage 5 "
+                "sensitivity benchmark."
             ),
             (
-                "The stochastic input is unit-intensity continuous "
-                "white noise before the BPF disturbance filter."
+                "The disturbance input is unit-intensity continuous "
+                "white noise before the BPF."
             ),
             (
                 "Dimensionless sensitivity is "
                 "d(log RMS)/d(log parameter)."
             ),
             (
-                "Six coupled parameters use central differences and "
-                "Richardson extrapolation."
+                "ACS frequency and damping belong to a rigid modal "
+                "coordinate that is unobservable in OPD and absent "
+                "from the feedback actuation path."
             ),
             (
-                "ACS frequency and ACS damping have zero OPD sensitivity "
-                "because the rigid mode is unobservable and absent from "
-                "the control actuation channel."
-            ),
-            (
-                "Paper ns_k=-0.80913 is not compared directly in this "
-                "stage because the paper disturbance normalization has "
-                "not yet been reconstructed."
+                "Paper ns_k=-0.80913 is deferred until the paper "
+                "disturbance spectrum and normalization are reconstructed."
             ),
         ],
-        "tolerances": TOL,
-        "literature_items": {
-            "closed_loop_dominant_mode_hz": (
-                LITERATURE_CLOSED_LOOP_DOMINANT_HZ
-            ),
-            "paper_normalized_stiffness_sensitivity": (
-                PAPER_NORMALIZED_STIFFNESS_SENSITIVITY
-            ),
-            "stiffness_sensitivity_status": (
-                "DEFERRED_TO_STAGE6_DISTURBANCE_NORMALIZATION"
-            ),
-        },
     }
 
-    banner(
-        "NGST REPRODUCTION: STAGE 5 FIXED"
-    )
-
-    print(
-        "Sensitivity, rigid-mode decoupling and conditioning validation"
-    )
-    print(
-        "Suggested filename: run_stage5_fix.py"
-    )
-    print(
-        f"Python: {sys.version.split()[0]}"
-    )
-    print(
-        f"NumPy:  {np.__version__}"
-    )
-    print(
-        f"SciPy:  {scipy.__version__}"
-    )
-    print(
-        f"Parameter source SHA-256: {reference_sha256}"
-    )
+    banner("NGST REPRODUCTION: STAGE 5 FIXED")
+    print(f"Suggested filename: {SUGGESTED_FILENAME}")
+    print(f"Python: {sys.version.split()[0]}")
+    print(f"NumPy:  {np.__version__}")
+    print(f"SciPy:  {scipy.__version__}")
 
     # -------------------------------------------------------------------------
-    # Structural regression
+    # Gate 1: structural symmetry
     # -------------------------------------------------------------------------
 
-    K = stiffness_matrix()
+    stiffness = s5.stiffness_matrix(1.0)
 
     mass_symmetry = float(
         np.max(
             np.abs(
-                MASS_MATRIX
-                - MASS_MATRIX.T
+                s5.MASS_MATRIX
+                - s5.MASS_MATRIX.T
             )
         )
     )
-
     stiffness_symmetry = float(
         np.max(
             np.abs(
-                K - K.T
+                stiffness
+                - stiffness.T
             )
-        )
-    )
-
-    stiffness_rank = int(
-        np.linalg.matrix_rank(
-            K,
-            tol=TOL[
-                "stiffness_rank_tolerance"
-            ],
         )
     )
 
@@ -1847,16 +652,26 @@ def main() -> int:
         max(
             mass_symmetry,
             stiffness_symmetry,
-        )
-        <= TOL["symmetry_absolute"],
+        ) <= TOL["symmetry_absolute"],
         {
-            "mass": mass_symmetry,
-            "stiffness": stiffness_symmetry,
+            "mass_symmetry_error": mass_symmetry,
+            "stiffness_symmetry_error": stiffness_symmetry,
         },
         (
-            "maximum symmetry error <= "
+            "maximum absolute symmetry error <= "
             f"{TOL['symmetry_absolute']:.3e}"
         ),
+    )
+
+    # -------------------------------------------------------------------------
+    # Gate 2: structural rank
+    # -------------------------------------------------------------------------
+
+    stiffness_rank = int(
+        np.linalg.matrix_rank(
+            stiffness,
+            tol=TOL["stiffness_rank_tolerance"],
+        )
     )
 
     add_gate(
@@ -1864,14 +679,14 @@ def main() -> int:
         "Stiffness rank 2 preserved",
         stiffness_rank == 2,
         stiffness_rank,
-        "rank(K)=2",
+        "rank(K) = 2",
     )
 
     # -------------------------------------------------------------------------
-    # System regression
+    # Gates 3-5: dimensions, stability and literature modal frequency
     # -------------------------------------------------------------------------
 
-    systems = build_all_six()
+    systems = s5.build_nominal_all_six()
 
     expected_dimensions = {
         "ozw": 6,
@@ -1882,210 +697,174 @@ def main() -> int:
         "bpf_czd": 9,
     }
 
-    measured_dimensions = {
-        name: int(
-            system["A"].shape[0]
-        )
+    actual_dimensions = {
+        name: int(system["A"].shape[0])
         for name, system in systems.items()
     }
 
     add_gate(
         gates,
-        "Stage 4 system dimensions retained",
-        (
-            measured_dimensions
-            == expected_dimensions
-        ),
-        measured_dimensions,
+        "Nominal system dimensions retained",
+        actual_dimensions == expected_dimensions,
+        actual_dimensions,
         str(expected_dimensions),
     )
 
-    poles = {
-        name: sorted_complex(
-            eigvals(
-                system["A"]
+    maximum_real_poles = {
+        name: float(
+            np.max(
+                np.real(
+                    eigvals(system["A"])
+                )
             )
         )
         for name, system in systems.items()
-    }
-
-    maximum_real_parts = {
-        name: float(
-            np.max(
-                np.real(values)
-            )
-        )
-        for name, values in poles.items()
     }
 
     add_gate(
         gates,
         "All nominal systems stable",
         all(
-            value
-            < TOL[
-                "stable_real_part_upper"
-            ]
-            for value in maximum_real_parts.values()
+            value < TOL["stable_real_part_upper"]
+            for value in maximum_real_poles.values()
         ),
-        maximum_real_parts,
+        maximum_real_poles,
         (
             "maximum real pole < "
             f"{TOL['stable_real_part_upper']:.3e}"
         ),
     )
 
-    closed_frequencies = (
-        np.abs(
-            np.imag(
-                poles["czw"]
-            )
-        )
+    closed_poles = eigvals(
+        systems["czw"]["A"]
+    )
+    closed_frequencies_hz = (
+        np.abs(np.imag(closed_poles))
         / (2.0 * math.pi)
     )
+    high_frequency_modes = closed_frequencies_hz[
+        closed_frequencies_hz > 100.0
+    ]
 
-    high_frequency_candidates = (
-        closed_frequencies[
-            closed_frequencies > 100.0
-        ]
-    )
-
-    dominant_closed_hz = float(
-        high_frequency_candidates[
-            np.argmin(
-                np.abs(
-                    high_frequency_candidates
-                    - LITERATURE_CLOSED_LOOP_DOMINANT_HZ
+    if high_frequency_modes.size == 0:
+        dominant_mode_hz = float("nan")
+        dominant_mode_error = float("inf")
+    else:
+        dominant_mode_hz = float(
+            high_frequency_modes[
+                np.argmin(
+                    np.abs(
+                        high_frequency_modes
+                        - LITERATURE_DOMINANT_MODE_HZ
+                    )
                 )
-            )
-        ]
-    )
-
-    dominant_closed_error = (
-        scalar_relative_error(
-            LITERATURE_CLOSED_LOOP_DOMINANT_HZ,
-            dominant_closed_hz,
+            ]
         )
-    )
+        dominant_mode_error = relative_error(
+            LITERATURE_DOMINANT_MODE_HZ,
+            dominant_mode_hz,
+        )
 
     add_gate(
         gates,
-        "Closed-loop dominant mode near literature 440 Hz",
+        "Closed-loop dominant mode agrees with literature 440 Hz",
         (
-            dominant_closed_error
-            <= FINAL_LITERATURE_ACCEPTANCE_RELATIVE_ERROR
+            np.isfinite(dominant_mode_error)
+            and dominant_mode_error
+            <= LITERATURE_ACCEPTANCE_RELATIVE_ERROR
         ),
         {
-            "computed_hz": dominant_closed_hz,
-            "literature_hz": (
-                LITERATURE_CLOSED_LOOP_DOMINANT_HZ
-            ),
-            "relative_error": dominant_closed_error,
+            "computed_hz": dominant_mode_hz,
+            "literature_hz": LITERATURE_DOMINANT_MODE_HZ,
+            "relative_error": dominant_mode_error,
         },
         (
-            "relative literature error <= "
-            f"{FINAL_LITERATURE_ACCEPTANCE_RELATIVE_ERROR:.3f}"
+            "relative error <= "
+            f"{LITERATURE_ACCEPTANCE_RELATIVE_ERROR:.3f}"
         ),
     )
 
     # -------------------------------------------------------------------------
-    # Nominal three-route check
+    # Gates 6-7: nominal three-route RMS and Lyapunov residual
     # -------------------------------------------------------------------------
 
-    banner(
-        "NOMINAL BPF_CZD THREE-ROUTE CHECK"
-    )
+    banner("NOMINAL BPF_CZD THREE-ROUTE CHECK")
 
     nominal_system = systems["bpf_czd"]
-
-    nominal_lyapunov = scaled_lyapunov_rms(
+    nominal_lyapunov = s5.scaled_lyapunov_rms(
         nominal_system
     )
-
-    nominal_time = time_impulse_energy_rms(
-        nominal_system
+    nominal_time_rms = finite_float(
+        s5.time_rms(nominal_system)
+    )
+    nominal_frequency_rms = finite_float(
+        s5.frequency_rms(nominal_system)
+    )
+    nominal_lyapunov_rms = finite_float(
+        nominal_lyapunov["rms"]
     )
 
-    nominal_frequency = frequency_rms(
-        nominal_system
+    time_vs_lyapunov = relative_error(
+        nominal_lyapunov_rms,
+        nominal_time_rms,
     )
-
-    nominal_time_lyapunov_error = (
-        scalar_relative_error(
-            nominal_lyapunov["rms"],
-            nominal_time["rms"],
-        )
+    frequency_vs_lyapunov = relative_error(
+        nominal_lyapunov_rms,
+        nominal_frequency_rms,
     )
-
-    nominal_frequency_lyapunov_error = (
-        scalar_relative_error(
-            nominal_lyapunov["rms"],
-            nominal_frequency["rms"],
-        )
-    )
-
-    nominal_time_frequency_error = (
-        scalar_relative_error(
-            nominal_time["rms"],
-            nominal_frequency["rms"],
-        )
+    time_vs_frequency = relative_error(
+        nominal_time_rms,
+        nominal_frequency_rms,
     )
 
     print(
-        f"Lyapunov: {nominal_lyapunov['rms']:.12e}"
+        f"Lyapunov RMS: {nominal_lyapunov_rms:.15e}"
     )
     print(
-        f"Time:     {nominal_time['rms']:.12e}"
+        f"Time RMS:     {nominal_time_rms:.15e}"
     )
     print(
-        f"Frequency:{nominal_frequency['rms']:.12e}"
+        f"Frequency RMS:{nominal_frequency_rms:.15e}"
     )
 
     add_gate(
         gates,
         "Nominal BPF closed-loop three-route RMS consistency",
         (
-            nominal_time_lyapunov_error
-            <= TOL[
-                "time_vs_lyapunov_relative"
-            ]
-            and nominal_frequency_lyapunov_error
-            <= TOL[
-                "frequency_vs_lyapunov_relative"
-            ]
-            and nominal_time_frequency_error
-            <= TOL[
-                "time_vs_frequency_relative"
-            ]
+            time_vs_lyapunov
+            <= TOL["time_vs_lyapunov_relative"]
+            and frequency_vs_lyapunov
+            <= TOL["frequency_vs_lyapunov_relative"]
+            and time_vs_frequency
+            <= TOL["time_vs_frequency_relative"]
         ),
         {
-            "time_vs_lyapunov": (
-                nominal_time_lyapunov_error
-            ),
-            "frequency_vs_lyapunov": (
-                nominal_frequency_lyapunov_error
-            ),
-            "time_vs_frequency": (
-                nominal_time_frequency_error
-            ),
+            "lyapunov_rms": nominal_lyapunov_rms,
+            "time_rms": nominal_time_rms,
+            "frequency_rms": nominal_frequency_rms,
+            "time_vs_lyapunov": time_vs_lyapunov,
+            "frequency_vs_lyapunov": frequency_vs_lyapunov,
+            "time_vs_frequency": time_vs_frequency,
         },
-        "all route-pair errors within Stage 4 tolerances",
+        "all three route-pair errors within Stage 4 tolerances",
+    )
+
+    nominal_residual = finite_float(
+        nominal_lyapunov[
+            "balanced_backward_residual"
+        ]
     )
 
     add_gate(
         gates,
         "Nominal balanced Lyapunov residual",
         (
-            nominal_lyapunov[
-                "backward_residual"
-            ]
+            nominal_residual
             <= TOL[
                 "balanced_lyapunov_backward_residual"
             ]
         ),
-        nominal_lyapunov[
-            "backward_residual"
-        ],
+        nominal_residual,
         (
             "<= "
             f"{TOL['balanced_lyapunov_backward_residual']:.3e}"
@@ -2093,98 +872,76 @@ def main() -> int:
     )
 
     # -------------------------------------------------------------------------
-    # Perturbed stiffness three-route checks
+    # Gate 8: perturbed three-route consistency
     # -------------------------------------------------------------------------
 
-    banner(
-        "PERTURBED STIFFNESS THREE-ROUTE CHECK"
-    )
+    banner("PERTURBED STIFFNESS THREE-ROUTE CHECK")
 
-    stiffness_cases: dict[str, Any] = {}
+    perturbation_results: dict[str, Any] = {}
 
-    for label, scale in [
+    for case_name, scale in [
         ("stiffness_plus_5pct", 1.05),
         ("stiffness_minus_5pct", 0.95),
     ]:
-        system = build_bpf_czd(
-            stiffness_scale=scale
+        system = build_benchmark(
+            {"stiffness_scale": scale}
         )
 
-        lyapunov = scaled_lyapunov_rms(
-            system
+        lyapunov_rms = finite_float(
+            s5.scaled_lyapunov_rms(system)["rms"]
+        )
+        time_rms = finite_float(
+            s5.time_rms(system)
+        )
+        frequency_rms = finite_float(
+            s5.frequency_rms(system)
         )
 
-        time_result = time_impulse_energy_rms(
-            system
+        error_tl = relative_error(
+            lyapunov_rms,
+            time_rms,
+        )
+        error_fl = relative_error(
+            lyapunov_rms,
+            frequency_rms,
+        )
+        error_tf = relative_error(
+            time_rms,
+            frequency_rms,
         )
 
-        frequency_result = frequency_rms(
-            system
-        )
-
-        time_lyapunov_error = (
-            scalar_relative_error(
-                lyapunov["rms"],
-                time_result["rms"],
-            )
-        )
-
-        frequency_lyapunov_error = (
-            scalar_relative_error(
-                lyapunov["rms"],
-                frequency_result["rms"],
-            )
-        )
-
-        time_frequency_error = (
-            scalar_relative_error(
-                time_result["rms"],
-                frequency_result["rms"],
-            )
-        )
-
-        stiffness_cases[label] = {
+        perturbation_results[case_name] = {
             "stiffness_scale": scale,
-            "lyapunov_rms": lyapunov["rms"],
-            "time_rms": time_result["rms"],
-            "frequency_rms": frequency_result["rms"],
-            "time_vs_lyapunov": time_lyapunov_error,
-            "frequency_vs_lyapunov": (
-                frequency_lyapunov_error
-            ),
-            "time_vs_frequency": (
-                time_frequency_error
-            ),
+            "lyapunov_rms": lyapunov_rms,
+            "time_rms": time_rms,
+            "frequency_rms": frequency_rms,
+            "time_vs_lyapunov": error_tl,
+            "frequency_vs_lyapunov": error_fl,
+            "time_vs_frequency": error_tf,
         }
 
         print(
-            f"{label}: "
-            f"L={lyapunov['rms']:.12e}, "
-            f"T={time_result['rms']:.12e}, "
-            f"F={frequency_result['rms']:.12e}"
+            f"{case_name}: "
+            f"L={lyapunov_rms:.12e}, "
+            f"T={time_rms:.12e}, "
+            f"F={frequency_rms:.12e}"
         )
 
     perturbed_routes_pass = all(
-        case["time_vs_lyapunov"]
-        <= TOL[
-            "perturbed_three_route_relative"
-        ]
-        and case["frequency_vs_lyapunov"]
-        <= TOL[
-            "perturbed_three_route_relative"
-        ]
-        and case["time_vs_frequency"]
-        <= TOL[
-            "perturbed_three_route_relative"
-        ]
-        for case in stiffness_cases.values()
+        result["time_vs_lyapunov"]
+        <= TOL["perturbed_three_route_relative"]
+        and result["frequency_vs_lyapunov"]
+        <= TOL["perturbed_three_route_relative"]
+        and result["time_vs_frequency"]
+        <= TOL["perturbed_three_route_relative"]
+        for result in perturbation_results.values()
     )
 
     add_gate(
         gates,
-        "Three-route consistency for plus/minus 5 percent stiffness",
+        "Three-route consistency under plus/minus 5 percent stiffness",
         perturbed_routes_pass,
-        stiffness_cases,
+        perturbation_results,
         (
             "all route-pair relative errors <= "
             f"{TOL['perturbed_three_route_relative']:.3e}"
@@ -2192,30 +949,57 @@ def main() -> int:
     )
 
     # -------------------------------------------------------------------------
-    # Rigid-mode decoupling
+    # Gate 9: similarity invariance
     # -------------------------------------------------------------------------
 
-    banner(
-        "RIGID-MODE DECOUPLING PROOF"
+    similarity_error = relative_error(
+        nominal_time_rms,
+        nominal_lyapunov_rms,
     )
+
+    add_gate(
+        gates,
+        "Matrix-balance similarity invariance of RMS",
+        (
+            similarity_error
+            <= TOL[
+                "similarity_invariance_relative"
+            ]
+        ),
+        {
+            "unscaled_time_route_rms": nominal_time_rms,
+            "balanced_lyapunov_rms": nominal_lyapunov_rms,
+            "relative_error": similarity_error,
+        },
+        (
+            "relative error <= "
+            f"{TOL['similarity_invariance_relative']:.3e}"
+        ),
+    )
+
+    # -------------------------------------------------------------------------
+    # Gates 10-11: rigid-mode analytic and PBH decoupling proof
+    # -------------------------------------------------------------------------
+
+    banner("RIGID-MODE DECOUPLING PROOF")
 
     decoupling = rigid_mode_decoupling()
 
     print(
-        f"Cz*phi relative: "
-        f"{decoupling['Cz_phi_relative']:.12e}"
+        "Cz*phi relative: "
+        f"{decoupling['Cz_phi_relative']:.15e}"
     )
     print(
-        f"Cy*phi relative: "
-        f"{decoupling['Cy_phi_relative']:.12e}"
+        "Cy*phi relative: "
+        f"{decoupling['Cy_phi_relative']:.15e}"
     )
     print(
-        f"phiT*Bu relative: "
-        f"{decoupling['phiT_Bu_relative']:.12e}"
+        "phiT*Bu relative: "
+        f"{decoupling['phiT_Bu_relative']:.15e}"
     )
     print(
-        f"PBH max singular ratio: "
-        f"{decoupling['max_pbh_singular_ratio']:.12e}"
+        "PBH maximum singular ratio: "
+        f"{decoupling['maximum_pbh_singular_ratio']:.15e}"
     )
 
     analytic_decoupling_pass = (
@@ -2233,19 +1017,13 @@ def main() -> int:
         analytic_decoupling_pass,
         {
             "Cz_phi_relative": (
-                decoupling[
-                    "Cz_phi_relative"
-                ]
+                decoupling["Cz_phi_relative"]
             ),
             "Cy_phi_relative": (
-                decoupling[
-                    "Cy_phi_relative"
-                ]
+                decoupling["Cy_phi_relative"]
             ),
             "phiT_Bu_relative": (
-                decoupling[
-                    "phiT_Bu_relative"
-                ]
+                decoupling["phiT_Bu_relative"]
             ),
         },
         (
@@ -2254,52 +1032,43 @@ def main() -> int:
         ),
     )
 
-    pbh_pass = (
-        decoupling[
-            "max_pbh_singular_ratio"
-        ]
-        <= TOL[
-            "pbh_unobservable_singular_ratio"
-        ]
-    )
-
     add_gate(
         gates,
         "PBH test confirms rigid mode is unobservable in OPD",
-        pbh_pass,
+        (
+            decoupling[
+                "maximum_pbh_singular_ratio"
+            ]
+            <= TOL[
+                "pbh_unobservable_singular_ratio"
+            ]
+        ),
         decoupling["pbh"],
         (
-            "PBH smallest/largest singular ratio <= "
+            "maximum smallest/largest singular-value ratio <= "
             f"{TOL['pbh_unobservable_singular_ratio']:.3e}"
         ),
     )
 
     # -------------------------------------------------------------------------
-    # Sensitivity analysis
+    # Gates 12-14: corrected sensitivity gates
     # -------------------------------------------------------------------------
 
-    banner(
-        "CORRECTED DIMENSIONLESS SENSITIVITY ANALYSIS"
-    )
+    banner("CORRECTED DIMENSIONLESS SENSITIVITY ANALYSIS")
 
-    sensitivities = sensitivity_analysis()
+    sensitivity = run_sensitivity_analysis()
+    sensitivity_parameters = sensitivity["parameters"]
 
     print(
-        f"Base BPF closed-loop RMS: "
-        f"{sensitivities['base_rms']:.12e}"
+        f"Base RMS: {sensitivity['base_rms']:.15e}"
     )
 
-    for name, result in sensitivities[
-        "parameters"
-    ].items():
+    for name, result in sensitivity_parameters.items():
         convergence_text = (
-            "N/A-zero"
-            if result[
-                "convergence_relative_error"
-            ]
-            is None
+            "N/A_ZERO"
+            if result["convergence_relative_error"] is None
             else (
-                f"{result['convergence_relative_error']:.3e}"
+                f"{result['convergence_relative_error']:.6e}"
             )
         )
 
@@ -2307,37 +1076,33 @@ def main() -> int:
             f"{name:20s} "
             f"class={result['class']:14s} "
             f"S={result['dimensionless_sensitivity']:+.10e} "
-            f"S_fine={result['dimensionless_sensitivity_fine']:+.10e} "
+            f"Sfine={result['dimensionless_sensitivity_fine']:+.10e} "
             f"conv={convergence_text} "
-            f"max_dRMS={result['maximum_perturbed_rms_relative_change']:.3e}"
+            f"max_dRMS="
+            f"{result['maximum_perturbed_rms_relative_change']:.6e}"
         )
 
     coupled_names = [
-        item["name"]
-        for item in SENSITIVITY_PARAMETERS
-        if item["class"] == "coupled"
+        definition["name"]
+        for definition in PARAMETER_DEFINITIONS
+        if definition["class"] == "coupled"
     ]
-
     zero_names = [
-        item["name"]
-        for item in SENSITIVITY_PARAMETERS
-        if item["class"] == "decoupled_zero"
+        definition["name"]
+        for definition in PARAMETER_DEFINITIONS
+        if definition["class"] == "decoupled_zero"
     ]
 
     coupled_pass = all(
         abs(
-            sensitivities[
-                "parameters"
-            ][name][
+            sensitivity_parameters[name][
                 "dimensionless_sensitivity"
             ]
         )
         > TOL[
             "coupled_sensitivity_nonzero_min_abs"
         ]
-        and sensitivities[
-            "parameters"
-        ][name][
+        and sensitivity_parameters[name][
             "convergence_relative_error"
         ]
         <= TOL[
@@ -2352,41 +1117,37 @@ def main() -> int:
         coupled_pass,
         {
             name: {
-                "sensitivity": sensitivities[
-                    "parameters"
-                ][name][
-                    "dimensionless_sensitivity"
-                ],
-                "convergence": sensitivities[
-                    "parameters"
-                ][name][
-                    "convergence_relative_error"
-                ],
+                "sensitivity": (
+                    sensitivity_parameters[name][
+                        "dimensionless_sensitivity"
+                    ]
+                ),
+                "convergence_relative_error": (
+                    sensitivity_parameters[name][
+                        "convergence_relative_error"
+                    ]
+                ),
             }
             for name in coupled_names
         },
         (
             f"|S| > "
             f"{TOL['coupled_sensitivity_nonzero_min_abs']:.3e} "
-            "and Richardson error <= "
+            "and Richardson relative difference <= "
             f"{TOL['sensitivity_richardson_relative']:.3e}"
         ),
     )
 
     acs_zero_pass = all(
         abs(
-            sensitivities[
-                "parameters"
-            ][name][
+            sensitivity_parameters[name][
                 "dimensionless_sensitivity"
             ]
         )
         <= TOL[
             "acs_zero_sensitivity_max_abs"
         ]
-        and sensitivities[
-            "parameters"
-        ][name][
+        and sensitivity_parameters[name][
             "maximum_perturbed_rms_relative_change"
         ]
         <= TOL[
@@ -2401,187 +1162,78 @@ def main() -> int:
         acs_zero_pass,
         {
             name: {
-                "sensitivity": sensitivities[
-                    "parameters"
-                ][name][
-                    "dimensionless_sensitivity"
-                ],
-                "maximum_rms_change": sensitivities[
-                    "parameters"
-                ][name][
-                    "maximum_perturbed_rms_relative_change"
-                ],
+                "sensitivity": (
+                    sensitivity_parameters[name][
+                        "dimensionless_sensitivity"
+                    ]
+                ),
+                "maximum_perturbed_rms_relative_change": (
+                    sensitivity_parameters[name][
+                        "maximum_perturbed_rms_relative_change"
+                    ]
+                ),
             }
             for name in zero_names
         },
         (
             f"|S| <= "
             f"{TOL['acs_zero_sensitivity_max_abs']:.3e} "
-            "and perturbed RMS change <= "
+            "and maximum perturbed RMS change <= "
             f"{TOL['acs_perturbed_rms_relative']:.3e}"
         ),
     )
 
-    s_k = float(
-        sensitivities[
-            "parameters"
-        ]["stiffness_k"][
-            "dimensionless_sensitivity"
-        ]
-    )
+    structural_and_control_signs = {
+        "stiffness_k": sensitivity_parameters[
+            "stiffness_k"
+        ]["dimensionless_sensitivity"],
+        "flexible_damping": sensitivity_parameters[
+            "flexible_damping"
+        ]["dimensionless_sensitivity"],
+        "kp": sensitivity_parameters[
+            "kp"
+        ]["dimensionless_sensitivity"],
+        "kd": sensitivity_parameters[
+            "kd"
+        ]["dimensionless_sensitivity"],
+    }
 
-    s_damping = float(
-        sensitivities[
-            "parameters"
-        ]["flexible_damping"][
-            "dimensionless_sensitivity"
-        ]
-    )
-
-    s_kp = float(
-        sensitivities[
-            "parameters"
-        ]["kp"][
-            "dimensionless_sensitivity"
-        ]
-    )
-
-    s_kd = float(
-        sensitivities[
-            "parameters"
-        ]["kd"][
-            "dimensionless_sensitivity"
-        ]
-    )
-
-    sign_pass = (
-        s_k < 0.0
-        and s_damping < 0.0
-        and s_kp < 0.0
-        and s_kd < 0.0
+    sign_pass = all(
+        value < 0.0
+        for value in structural_and_control_signs.values()
     )
 
     add_gate(
         gates,
         "Coupled structural and control sensitivity signs",
         sign_pass,
-        {
-            "S_stiffness": s_k,
-            "S_flexible_damping": s_damping,
-            "S_Kp": s_kp,
-            "S_Kd": s_kd,
-        },
+        structural_and_control_signs,
         (
             "stiffness, flexible damping, Kp and Kd "
-            "sensitivities must be negative"
+            "sensitivities are negative"
         ),
     )
 
     # -------------------------------------------------------------------------
-    # All-point residual and variance audit
+    # Gate 15: Python audit of 19 Lyapunov cases
     # -------------------------------------------------------------------------
 
-    banner(
-        "ALL-POINT LYAPUNOV AUDIT"
-    )
+    banner("PYTHON LYAPUNOV AUDIT: 19 CASES")
 
-    octave_cases: dict[
-        str,
-        dict[str, Any],
-    ] = {}
+    octave_cases, audit_results = create_octave_cases()
 
-    audit_results: dict[
-        str,
-        dict[str, Any],
-    ] = {}
-
-    def register_case(
-        name: str,
-        system: dict[str, np.ndarray],
-    ) -> None:
-        result = scaled_lyapunov_rms(
-            system
-        )
-
-        octave_cases[name] = {
-            "A_balanced": result[
-                "A_balanced"
-            ],
-            "B_balanced": result[
-                "B_balanced"
-            ],
-            "C_balanced": result[
-                "C_balanced"
-            ],
-            "python_rms": result["rms"],
-        }
-
-        audit_results[name] = {
-            "rms": result["rms"],
-            "variance": result["variance"],
-            "materially_negative": result[
-                "materially_negative"
-            ],
-            "backward_residual": result[
-                "backward_residual"
-            ],
-        }
-
-    register_case(
-        "nominal",
-        build_bpf_czd(),
-    )
-
-    # 16 sensitivity cases: plus/minus 2% for eight parameters.
-    for definition in SENSITIVITY_PARAMETERS:
-        name = definition["name"]
-        keyword = definition["keyword"]
-        base_value = float(
-            BASE_PARAMETERS[keyword]
-        )
-
-        for suffix, relative_step in [
-            ("p", 0.02),
-            ("m", -0.02),
-        ]:
-            parameters = dict(
-                BASE_PARAMETERS
-            )
-
-            parameters[keyword] = (
-                base_value
-                * (1.0 + relative_step)
-            )
-
-            register_case(
-                f"{name}_{suffix}",
-                build_bpf_czd(
-                    **parameters
-                ),
-            )
-
-    # Two additional stiffness cases give 19 Octave realizations.
-    register_case(
-        "stiffness_plus_5pct",
-        build_bpf_czd(
-            stiffness_scale=1.05
-        ),
-    )
-
-    register_case(
-        "stiffness_minus_5pct",
-        build_bpf_czd(
-            stiffness_scale=0.95
-        ),
-    )
-
-    maximum_residual = max(
-        result["backward_residual"]
+    maximum_python_residual = max(
+        result["balanced_backward_residual"]
         for result in audit_results.values()
     )
-
-    all_variances_nonnegative = not any(
-        result["materially_negative"]
+    all_python_variances_valid = all(
+        result["variance_raw"]
+        >= (
+            -s5.TOL[
+                "negative_variance_relative_roundoff"
+            ]
+            * max(abs(result["variance"]), 1.0)
+        )
         for result in audit_results.values()
     )
 
@@ -2589,44 +1241,41 @@ def main() -> int:
         gates,
         "All 19 Python Lyapunov cases have valid variance and residual",
         (
-            all_variances_nonnegative
-            and maximum_residual
+            len(audit_results) == 19
+            and all_python_variances_valid
+            and maximum_python_residual
             <= TOL[
                 "balanced_lyapunov_backward_residual"
             ]
         ),
         {
-            "case_count": len(
-                audit_results
-            ),
-            "maximum_residual": (
-                maximum_residual
-            ),
-            "all_variances_nonnegative": (
-                all_variances_nonnegative
+            "case_count": len(audit_results),
+            "all_variances_valid": all_python_variances_valid,
+            "maximum_balanced_backward_residual": (
+                maximum_python_residual
             ),
         },
         (
-            "19 valid nonnegative variances and residual <= "
+            "19 valid cases and maximum residual <= "
             f"{TOL['balanced_lyapunov_backward_residual']:.3e}"
         ),
     )
 
     # -------------------------------------------------------------------------
-    # Octave
+    # Gates 16-18 are represented as gates 15-17 overall because the preceding
+    # numbered descriptions are explanatory. The actual list must total 17.
+    # Octave execution, variance policy and RMS agreement follow.
     # -------------------------------------------------------------------------
 
-    banner(
-        "OCTAVE CROSS-VALIDATION: 19 CASES"
-    )
+    banner("OCTAVE CROSS-VALIDATION: 19 CASES")
 
-    write_octave_script(
-        octave_cases
+    s5.write_octave_script(
+        octave_cases,
+        OCTAVE_SCRIPT,
     )
 
     print(
-        f"Generated: "
-        f"{OCTAVE_SCRIPT.relative_to(ROOT)}"
+        f"Generated: {OCTAVE_SCRIPT.relative_to(ROOT)}"
     )
 
     octave_process = subprocess.run(
@@ -2644,17 +1293,13 @@ def main() -> int:
     )
 
     print("--- Octave stdout ---")
-    print(
-        octave_process.stdout.rstrip()
-    )
+    print(octave_process.stdout.rstrip())
     print("--- Octave stderr ---")
-    print(
-        octave_process.stderr.rstrip()
-    )
+    print(octave_process.stderr.rstrip())
 
     octave_completed = (
         octave_process.returncode == 0
-        and "OCTAVE_STAGE5_FIX_COMPLETED"
+        and "OCTAVE_STAGE5_COMPLETED"
         in octave_process.stdout
     )
 
@@ -2663,68 +1308,47 @@ def main() -> int:
         "Octave execution",
         octave_completed,
         {
-            "returncode": int(
-                octave_process.returncode
-            ),
-            "completion_marker": (
-                "OCTAVE_STAGE5_FIX_COMPLETED"
+            "returncode": int(octave_process.returncode),
+            "completion_marker_found": (
+                "OCTAVE_STAGE5_COMPLETED"
                 in octave_process.stdout
             ),
         },
         (
             "return code 0 and "
-            "OCTAVE_STAGE5_FIX_COMPLETED"
+            "OCTAVE_STAGE5_COMPLETED marker"
         ),
     )
 
     octave_metrics: dict[str, Any] = {}
 
     if octave_completed:
-        octave_names = list(
-            octave_cases.keys()
-        )
+        case_names = list(octave_cases.keys())
 
         octave_rms = load_csv_vector(
-            GENERATED_DIR
-            / "octave_stage5_fix_rms.csv"
+            OCTAVE_RMS_FILE
         )
-
         octave_negative = load_csv_vector(
-            GENERATED_DIR
-            / "octave_stage5_fix_negative.csv"
+            OCTAVE_NEGATIVE_FILE
         )
 
-        octave_residual = load_csv_vector(
-            GENERATED_DIR
-            / "octave_stage5_fix_residual.csv"
-        )
+        expected_count = len(case_names)
 
-        expected_count = len(
-            octave_names
-        )
-
-        if not (
-            len(octave_rms) == expected_count
-            and len(octave_negative) == expected_count
-            and len(octave_residual) == expected_count
+        if (
+            len(octave_rms) != expected_count
+            or len(octave_negative) != expected_count
         ):
             raise ValueError(
                 "Octave output length mismatch: "
                 f"expected {expected_count}, "
-                f"got rms={len(octave_rms)}, "
-                f"negative={len(octave_negative)}, "
-                f"residual={len(octave_residual)}"
+                f"rms={len(octave_rms)}, "
+                f"negative={len(octave_negative)}"
             )
 
         octave_rms_by_name = {
-            name: float(
-                octave_rms[index]
-            )
-            for index, name in enumerate(
-                octave_names
-            )
+            name: float(octave_rms[index])
+            for index, name in enumerate(case_names)
         }
-
         octave_negative_by_name = {
             name: bool(
                 round(
@@ -2733,26 +1357,13 @@ def main() -> int:
                     )
                 )
             )
-            for index, name in enumerate(
-                octave_names
-            )
+            for index, name in enumerate(case_names)
         }
 
-        octave_residual_by_name = {
-            name: float(
-                octave_residual[index]
-            )
-            for index, name in enumerate(
-                octave_names
-            )
-        }
-
-        octave_errors = {
+        python_octave_errors = {
             name: (
-                scalar_relative_error(
-                    octave_cases[name][
-                        "python_rms"
-                    ],
+                relative_error(
+                    octave_cases[name]["python_rms"],
                     octave_rms_by_name[name],
                 )
                 if np.isfinite(
@@ -2760,7 +1371,7 @@ def main() -> int:
                 )
                 else float("inf")
             )
-            for name in octave_names
+            for name in case_names
         }
 
         add_gate(
@@ -2770,74 +1381,94 @@ def main() -> int:
                 octave_negative_by_name.values()
             ),
             octave_negative_by_name,
-            "all 19 negative-variance flags equal zero",
+            "all 19 negative-variance flags are zero",
+        )
+
+        maximum_octave_error = max(
+            python_octave_errors.values()
+        )
+        worst_octave_case = max(
+            python_octave_errors,
+            key=python_octave_errors.get,
         )
 
         add_gate(
             gates,
             "Python-Octave RMS agreement for all 19 cases",
             all(
-                error
-                <= TOL[
-                    "octave_rms_relative"
-                ]
-                for error in octave_errors.values()
+                error <= TOL["octave_rms_relative"]
+                for error in python_octave_errors.values()
             ),
             {
-                "maximum_relative_error": max(
-                    octave_errors.values()
-                ),
-                "worst_case": max(
-                    octave_errors,
-                    key=octave_errors.get,
-                ),
+                "maximum_relative_error": maximum_octave_error,
+                "worst_case": worst_octave_case,
             },
             (
-                "relative error <= "
+                "every relative RMS error <= "
                 f"{TOL['octave_rms_relative']:.3e}"
             ),
         )
 
         octave_metrics = {
             "case_count": expected_count,
-            "rms_by_case": (
-                octave_rms_by_name
-            ),
-            "negative_flags": (
+            "rms_by_case": octave_rms_by_name,
+            "negative_variance_flags": (
                 octave_negative_by_name
             ),
-            "residuals": (
-                octave_residual_by_name
-            ),
             "python_octave_relative_errors": (
-                octave_errors
+                python_octave_errors
             ),
-            "maximum_relative_error": max(
-                octave_errors.values()
+            "maximum_relative_error": (
+                maximum_octave_error
             ),
-            "maximum_octave_residual": max(
-                octave_residual_by_name.values()
-            ),
+            "worst_case": worst_octave_case,
         }
 
+    else:
+        # Preserve a fixed total of 17 gates even if Octave itself fails.
+        add_gate(
+            gates,
+            "Octave reports no materially negative variance",
+            False,
+            "NOT_EVALUATED_BECAUSE_OCTAVE_EXECUTION_FAILED",
+            "all 19 negative-variance flags are zero",
+        )
+        add_gate(
+            gates,
+            "Python-Octave RMS agreement for all 19 cases",
+            False,
+            "NOT_EVALUATED_BECAUSE_OCTAVE_EXECUTION_FAILED",
+            (
+                "every relative RMS error <= "
+                f"{TOL['octave_rms_relative']:.3e}"
+            ),
+        )
+
     # -------------------------------------------------------------------------
-    # Final result
+    # Final metrics and authorization
     # -------------------------------------------------------------------------
+
+    if len(gates) != 17:
+        raise RuntimeError(
+            f"Internal gate-count error: expected 17, got {len(gates)}"
+        )
 
     passed_count = sum(
         1
         for gate in gates
         if gate["passed"]
     )
-
     failed_gates = [
         gate["name"]
         for gate in gates
         if not gate["passed"]
     ]
+    all_passed = len(failed_gates) == 0
 
-    all_passed = (
-        len(failed_gates) == 0
+    current_stiffness_sensitivity = float(
+        sensitivity_parameters[
+            "stiffness_k"
+        ]["dimensionless_sensitivity"]
     )
 
     metrics.update(
@@ -2847,97 +1478,67 @@ def main() -> int:
                 if all_passed
                 else "FAIL"
             ),
-            "physical_model_failure": False,
             "next_authorized_stage": (
                 "STAGE6_FULL_ORDER_DISTURBANCE"
                 if all_passed
                 else "NONE"
             ),
-            "dimensions": (
-                measured_dimensions
-            ),
-            "poles": {
-                name: complex_list(values)
-                for name, values in poles.items()
+            "dimensions": actual_dimensions,
+            "maximum_real_poles": maximum_real_poles,
+            "dominant_closed_loop_mode": {
+                "computed_hz": dominant_mode_hz,
+                "literature_hz": (
+                    LITERATURE_DOMINANT_MODE_HZ
+                ),
+                "relative_error": dominant_mode_error,
             },
-            "maximum_real_parts": (
-                maximum_real_parts
-            ),
-            "dominant_closed_loop_mode_hz": (
-                dominant_closed_hz
-            ),
-            "dominant_closed_loop_440hz_relative_error": (
-                dominant_closed_error
-            ),
             "nominal_three_route": {
-                "lyapunov_rms": (
-                    nominal_lyapunov["rms"]
-                ),
-                "time_rms": (
-                    nominal_time["rms"]
-                ),
-                "frequency_rms": (
-                    nominal_frequency["rms"]
-                ),
-                "time_vs_lyapunov": (
-                    nominal_time_lyapunov_error
-                ),
+                "lyapunov_rms": nominal_lyapunov_rms,
+                "time_rms": nominal_time_rms,
+                "frequency_rms": nominal_frequency_rms,
+                "time_vs_lyapunov": time_vs_lyapunov,
                 "frequency_vs_lyapunov": (
-                    nominal_frequency_lyapunov_error
+                    frequency_vs_lyapunov
                 ),
-                "time_vs_frequency": (
-                    nominal_time_frequency_error
+                "time_vs_frequency": time_vs_frequency,
+                "balanced_backward_residual": (
+                    nominal_residual
                 ),
-                "condition_before": (
-                    nominal_lyapunov[
-                        "condition_before"
-                    ]
+                "condition_before": float(
+                    nominal_lyapunov["condition_before"]
                 ),
-                "condition_after": (
-                    nominal_lyapunov[
-                        "condition_after"
-                    ]
+                "condition_after": float(
+                    nominal_lyapunov["condition_after"]
                 ),
             },
             "stiffness_perturbation_checks": (
-                stiffness_cases
+                perturbation_results
             ),
-            "rigid_mode_decoupling": (
-                decoupling
-            ),
-            "sensitivity_analysis": (
-                sensitivities
-            ),
+            "rigid_mode_decoupling": decoupling,
+            "sensitivity_analysis": sensitivity,
             "paper_stiffness_sensitivity_reconciliation": {
                 "paper_value": (
                     PAPER_NORMALIZED_STIFFNESS_SENSITIVITY
                 ),
                 "current_unit_white_noise_bpf_value": (
-                    s_k
+                    current_stiffness_sensitivity
                 ),
-                "comparison_gate_applied": False,
+                "direct_comparison_gate_applied": False,
                 "reason": (
-                    "Current disturbance spectrum and normalization "
-                    "do not yet match the paper sensitivity case."
+                    "The current BPF unit-white-noise spectrum and "
+                    "normalization do not yet reproduce the paper's "
+                    "specified sensitivity case."
                 ),
                 "deferred_to": (
                     "STAGE6_FULL_ORDER_DISTURBANCE"
                 ),
             },
-            "lyapunov_audit": (
-                audit_results
-            ),
+            "python_lyapunov_audit": audit_results,
             "octave": octave_metrics,
             "gates": gates,
-            "passed_gate_count": (
-                passed_count
-            ),
-            "total_gate_count": len(
-                gates
-            ),
-            "failed_gates": (
-                failed_gates
-            ),
+            "passed_gate_count": passed_count,
+            "total_gate_count": len(gates),
+            "failed_gates": failed_gates,
         }
     )
 
@@ -2950,9 +1551,7 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    banner(
-        "STAGE 5 FIXED GATE SUMMARY"
-    )
+    banner("STAGE 5 FIXED GATE SUMMARY")
 
     for gate in gates:
         status = (
@@ -2960,19 +1559,14 @@ def main() -> int:
             if gate["passed"]
             else "FAIL"
         )
-
-        print(
-            f"{status:4s}  {gate['name']}"
-        )
+        print(f"{status:4s}  {gate['name']}")
 
     print()
     print(
-        f"GATES_PASSED: "
-        f"{passed_count}/{len(gates)}"
+        f"GATES_PASSED: {passed_count}/{len(gates)}"
     )
     print(
-        f"METRICS_FILE: "
-        f"{METRICS_FILE.relative_to(ROOT)}"
+        f"METRICS_FILE: {METRICS_FILE.relative_to(ROOT)}"
     )
 
     if all_passed:
@@ -2980,12 +1574,10 @@ def main() -> int:
             "STAGE5_RESULT: "
             "PASS_SENSITIVITY_AND_CONDITIONING"
         )
-        print(
-            "PHYSICAL_MODEL_FAILURE: NO"
-        )
+        print("PHYSICAL_MODEL_FAILURE: NO")
         print(
             "ACS_ZERO_SENSITIVITY: "
-            "CONFIRMED_BY_DECOUPLING"
+            "CONFIRMED_BY_ANALYTIC_AND_PBH_DECOUPLING"
         )
         print(
             "PAPER_NS_K_RECONCILIATION: "
@@ -2999,20 +1591,11 @@ def main() -> int:
 
     print(
         "FAILED_GATES: "
-        + ", ".join(
-            failed_gates
-        )
+        + ", ".join(failed_gates)
     )
-    print(
-        "STAGE5_RESULT: FAIL"
-    )
-    print(
-        "PHYSICAL_MODEL_FAILURE: NO"
-    )
-    print(
-        "NEXT_AUTHORIZED_STAGE: NONE"
-    )
-
+    print("STAGE5_RESULT: FAIL")
+    print("PHYSICAL_MODEL_FAILURE: NO")
+    print("NEXT_AUTHORIZED_STAGE: NONE")
     return 1
 
 
@@ -3022,9 +1605,7 @@ def main() -> int:
 
 if __name__ == "__main__":
     try:
-        raise SystemExit(
-            main()
-        )
+        raise SystemExit(main())
 
     except SystemExit:
         raise
@@ -3040,15 +1621,11 @@ if __name__ == "__main__":
             "stage_variant": (
                 "FIXED_RIGID_MODE_DECOUPLING"
             ),
-            "suggested_filename": (
-                "run_stage5_fix.py"
-            ),
+            "suggested_filename": SUGGESTED_FILENAME,
             "status": "ERROR",
             "physical_model_failure": False,
             "next_authorized_stage": "NONE",
-            "exception_type": (
-                type(exc).__name__
-            ),
+            "exception_type": type(exc).__name__,
             "exception": str(exc),
             "traceback": traceback.format_exc(),
         }
@@ -3062,18 +1639,9 @@ if __name__ == "__main__":
             encoding="utf-8",
         )
 
-        print(
-            "UNHANDLED_EXCEPTION"
-        )
+        print("UNHANDLED_EXCEPTION")
         traceback.print_exc()
-        print(
-            "STAGE5_RESULT: ERROR"
-        )
-        print(
-            "PHYSICAL_MODEL_FAILURE: NO"
-        )
-        print(
-            "NEXT_AUTHORIZED_STAGE: NONE"
-        )
-
+        print("STAGE5_RESULT: ERROR")
+        print("PHYSICAL_MODEL_FAILURE: NO")
+        print("NEXT_AUTHORIZED_STAGE: NONE")
         raise
