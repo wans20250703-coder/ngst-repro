@@ -1,8 +1,9 @@
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 3B FIXED
+NGST REPRODUCTION: STAGE 4
 ===============================================================================
-3DOF disturbance-filter augmentation and four-system validation
+Time-domain, frequency-domain and Lyapunov RMS validation
+Suggested filename: run_stage4.py
 reference_m usage: parameters only
 Python: 3.11.18
 NumPy:  2.4.6
@@ -13,90 +14,94 @@ Parameter source SHA-256: cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce
        criterion: max symmetry error <= 1.000e-09
 [PASS] Stiffness rank 2 preserved
        measured: 2
-       criterion: rank(K)=2 for one structural rigid mode before ACS stabilization
-[PASS] Base and augmented state counts
+       criterion: rank(K)=2
+[PASS] Stage 3B system dimensions retained
        measured: {'ozw': 6, 'czw': 7, 'lpf_ozd': 7, 'lpf_czd': 8, 'bpf_ozd': 8, 'bpf_czd': 9}
        criterion: ozw=6, czw=7, LPF ozd=7, LPF czd=8, BPF ozd=8, BPF czd=9
-[PASS] Proper PD feedthrough retained
-       measured: {'computed': 0.51, 'expected': 0.51}
-       criterion: Dc = Kp + Kd/tau_d
-[PASS] LPF pole
-       measured: {'computed': [{'real': -628.3185307179587, 'imag': 0.0}], 'expected': [{'real': -628.3185307179587, 'imag': 0.0}], 'relative_error': 0.0}
-       criterion: relative pole error <= 1.000e-12
-[PASS] BPF poles
-       measured: {'computed': [{'real': -628.3185307179587, 'imag': 0.0}, {'real': -6.283185307179565, 'imag': 0.0}], 'expected': [{'real': -628.3185307179587, 'imag': 0.0}, {'real': -6.283185307179586, 'imag': 0.0}], 'relative_error': 3.392422043365898e-17}
-       criterion: relative pole error <= 1.000e-12
-[PASS] LPF analytic transfer function
-       measured: 1.281989920232969e-16
-       criterion: relative FRF error <= 1.000e-12
-[PASS] BPF analytic transfer function
-       measured: 2.079628570751276e-16
-       criterion: relative FRF error <= 1.000e-12
-[PASS] LPF low-pass asymptotes
-       measured: {'dc_magnitude': np.float64(1.0), 'cutoff_magnitude': np.float64(0.7071067811865476)}
-       criterion: LPF has unit DC gain and 1/sqrt(2) magnitude at 100 Hz
-[PASS] BPF band-pass asymptotes
-       measured: {'dc_magnitude': np.float64(0.0), '0.01Hz_magnitude': np.float64(0.009999499987499376), '10000Hz_magnitude': np.float64(0.009999499987499378)}
-       criterion: BPF suppresses DC and high frequency while passing the 1-100 Hz band
-[PASS] All base and augmented systems stable
-       measured: {'ozw': -0.9420721840708386, 'czw': -0.2638489922918093, 'lpf_ozd': -0.9420721840708386, 'lpf_czd': -0.2638489922918082, 'bpf_ozd': -0.9420721840708453, 'bpf_czd': -0.26384899229180314}
-       criterion: max real pole < -1.000e-10 for all systems
-[PASS] Augmented poles equal base poles plus filter poles
-       measured: {'lpf_ozd': 0.0, 'lpf_czd': 6.468922831505758e-16, 'bpf_ozd': 2.1560438244978096e-16, 'bpf_czd': 1.1424720502159207e-15}
-       criterion: relative pole-union error <= 1.000e-08
-[PASS] Closed-loop dominant mode near paper 440 Hz
-       measured: {'computed_hz': 441.7297674480913, 'literature_hz': 440.0, 'relative_error': 0.003931289654752974}
+[PASS] All Stage 4 systems stable
+       measured: {'ozw': -0.9420721840708386, 'czw': -0.2638489922918083, 'lpf_ozd': -0.9420721840708386, 'lpf_czd': -0.2638489922918103, 'bpf_ozd': -0.9420721840708168, 'bpf_czd': -0.26384899229179976}
+       criterion: max real pole < -1.000e-10
+[PASS] Closed-loop dominant mode remains near paper 440 Hz
+       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
        criterion: relative error <= 0.050
-[PASS] Filter cascade identities
-       measured: {'lpf_ozd': 8.802165273749167e-18, 'lpf_czd': 2.3149969592464696e-16, 'bpf_ozd': 1.0078787736093034e-17, 'bpf_czd': 3.7370542940180036e-16}
-       criterion: augmented d->z FRF equals filter*dynamics product within 1.000e-09
-[PASS] Analytic modal ozw transfer function
-       measured: 4.0143449365530334e-16
-       criterion: relative error <= 1.000e-09
 
 ===============================================================================
-GNU OCTAVE CROSS-VALIDATION
+LYAPUNOV / FREQUENCY / TIME RMS
 ===============================================================================
-Generated: generated/stage3b/stage3b_verify.m
+ozw       Lyap=5.042957426150e+03  Time=5.042957426150e+03  Freq=5.042957426150e+03  time_err=1.803e-16  freq_err=5.410e-16
+czw       Lyap=1.835846899918e+02  Time=1.835853402709e+02  Freq=1.835853402709e+02  time_err=3.542e-06  freq_err=3.542e-06
+lpf_ozd   Lyap=4.734826371964e+03  Time=4.734826371964e+03  Freq=4.734826371964e+03  time_err=1.921e-16  freq_err=5.763e-16
+lpf_czd   Lyap=4.113326792033e+01  Time=4.113325711731e+01  Freq=4.113325711736e+01  time_err=2.626e-07  freq_err=2.626e-07
+bpf_ozd   Lyap=4.732342711031e+03  Time=4.732342711012e+03  Freq=4.732342711012e+03  time_err=3.954e-12  freq_err=3.956e-12
+bpf_czd   Lyap=4.089582918592e+01  Time=4.089580690741e+01  Freq=4.089580690746e+01  time_err=5.448e-07  freq_err=5.448e-07
+[FAIL] Lyapunov residuals
+       measured: {'ozw': 2.0138978844578732e-16, 'czw': 1.91062425419042e-05, 'lpf_ozd': 4.914576601282064e-18, 'lpf_czd': 4.854262594430382e-09, 'bpf_ozd': 2.0260178005121566e-15, 'bpf_czd': 1.3930715962421598e-09}
+       criterion: relative residual <= 1.000e-08
+[FAIL] Time-domain impulse energy matches Lyapunov RMS
+       measured: {'ozw': 1.8034947054218073e-16, 'czw': 3.5421203226460953e-06, 'lpf_ozd': 1.9208617810323008e-16, 'lpf_czd': 2.626345598620557e-07, 'bpf_ozd': 3.953862947406435e-12, 'bpf_czd': 5.447622810258562e-07}
+       criterion: relative error <= 1.000e-08
+[PASS] Frequency-domain PSD integral matches Lyapunov RMS
+       measured: {'ozw': 5.410484116265422e-16, 'czw': 3.5421202927667523e-06, 'lpf_ozd': 5.762585343096903e-16, 'lpf_czd': 2.6263327259149965e-07, 'bpf_ozd': 3.9559770042975774e-12, 'bpf_czd': 5.447611313581821e-07}
+       criterion: relative error <= 2.000e-05
+[PASS] Closed-loop reduces LPF and BPF disturbance RMS
+       measured: {'lpf_open_closed_rms_ratio': 115.10941413978671, 'bpf_open_closed_rms_ratio': 115.71700110339478, 'lpf_ozd_rms': 4734.826371963899, 'lpf_czd_rms': 41.13326792032852, 'bpf_ozd_rms': 4732.342711031016, 'bpf_czd_rms': 40.89582918591712}
+       criterion: closed-loop RMS must be lower than open-loop RMS for both shaped disturbances
+[PASS] BPF suppresses lower-frequency DC content relative to LPF
+       measured: {'bpf_czd_rms': 40.89582918591712, 'lpf_czd_rms': 41.13326792032852, 'ratio_bpf_to_lpf': 0.9942275742624851}
+       criterion: BPF czd RMS should be below LPF czd RMS for this low-frequency-sensitive 3DOF benchmark
+
+===============================================================================
+LOCAL DAMPING SENSITIVITY CHECK
+===============================================================================
+base zeta = 5.000000000000e-03
+sensitivity eps=1.0e-03: -7.694195188662e+02
+sensitivity eps=5.0e-04: -8.311129885854e+02
+relative convergence error: 8.018183605488e-02
+[FAIL] Finite-difference damping sensitivity converges
+       measured: {'base_zeta': 0.005, 'sensitivity_eps_1e_3': -769.4195188662433, 'sensitivity_eps_5e_4': -831.1129885854028, 'relative_convergence_error': 0.08018183605488234}
+       criterion: nonzero sensitivity and relative convergence <= 5.000e-03
+
+===============================================================================
+GNU OCTAVE LYAPUNOV CROSS-VALIDATION
+===============================================================================
+Generated: generated/stage4/stage4_verify.m
 --- Octave stdout ---
-OCTAVE_STAGE3B_COMPLETED
+OCTAVE_STAGE4_COMPLETED
+   5.042957426150096e+03
+                       0
+   4.734826371963899e+03
+                       0
+   4.732342711003687e+03
+                       0
 --- Octave stderr ---
 
 [PASS] Octave execution
        measured: {'returncode': 0, 'completion_marker': True}
        criterion: return code 0 and completion marker present
-[PASS] Python-Octave poles for all systems
-       measured: {'ozw': 0.0, 'czw': 0.0, 'lpf_ozd': 0.0, 'lpf_czd': 0.0, 'bpf_ozd': 0.0, 'bpf_czd': 0.0}
-       criterion: relative pole error <= 1.000e-08
-[PASS] Python-Octave FRFs for all systems
-       measured: {'ozw': 0.0, 'czw': 2.4726291513253533e-17, 'lpf_ozd': 0.0, 'lpf_czd': 1.621689352757748e-16, 'bpf_ozd': 0.0, 'bpf_czd': 1.095117695535651e-16}
-       criterion: relative FRF error <= 1.000e-07
+[FAIL] Python-Octave Lyapunov RMS agreement
+       measured: {'ozw': 0.0, 'czw': 1.0, 'lpf_ozd': 0.0, 'lpf_czd': 1.0, 'bpf_ozd': 5.774834678640381e-12, 'bpf_czd': 1.0}
+       criterion: relative RMS error <= 1.000e-08
 
 ===============================================================================
-STAGE 3B GATE SUMMARY
+STAGE 4 GATE SUMMARY
 ===============================================================================
 PASS  Structural matrix symmetry
 PASS  Stiffness rank 2 preserved
-PASS  Base and augmented state counts
-PASS  Proper PD feedthrough retained
-PASS  LPF pole
-PASS  BPF poles
-PASS  LPF analytic transfer function
-PASS  BPF analytic transfer function
-PASS  LPF low-pass asymptotes
-PASS  BPF band-pass asymptotes
-PASS  All base and augmented systems stable
-PASS  Augmented poles equal base poles plus filter poles
-PASS  Closed-loop dominant mode near paper 440 Hz
-PASS  Filter cascade identities
-PASS  Analytic modal ozw transfer function
+PASS  Stage 3B system dimensions retained
+PASS  All Stage 4 systems stable
+PASS  Closed-loop dominant mode remains near paper 440 Hz
+FAIL  Lyapunov residuals
+FAIL  Time-domain impulse energy matches Lyapunov RMS
+PASS  Frequency-domain PSD integral matches Lyapunov RMS
+PASS  Closed-loop reduces LPF and BPF disturbance RMS
+PASS  BPF suppresses lower-frequency DC content relative to LPF
+FAIL  Finite-difference damping sensitivity converges
 PASS  Octave execution
-PASS  Python-Octave poles for all systems
-PASS  Python-Octave FRFs for all systems
+FAIL  Python-Octave Lyapunov RMS agreement
 
-GATES_PASSED: 18/18
-METRICS_FILE: reports/stage3b_metrics.json
+GATES_PASSED: 9/13
+METRICS_FILE: reports/stage4_metrics.json
 FINAL_ACCEPTANCE_CRITERION_RELATIVE_ERROR: 0.050000
-STAGE3B_RESULT: PASS_DISTURBANCE_AUGMENTED
-STAGE3_RESULT: PASS_PAPER_VALIDATED
-NEXT_AUTHORIZED_STAGE: STAGE4_TIME_FREQ_LYAPUNOV
+FAILED_GATES: Lyapunov residuals, Time-domain impulse energy matches Lyapunov RMS, Finite-difference damping sensitivity converges, Python-Octave Lyapunov RMS agreement
+STAGE4_RESULT: FAIL
+NEXT_AUTHORIZED_STAGE: NONE
