@@ -1,189 +1,42 @@
+Traceback (most recent call last):
+  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 1337, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 781, in main
+    lpf_ozd = augment_with_filter(ozw, lpf)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 494, in augment_with_filter
+    Bw = base_system["Bw"]
+         ~~~~~~~~~~~^^^^^^
+KeyError: 'Bw'
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 3A
+NGST REPRODUCTION: STAGE 3B
 ===============================================================================
-3DOF integrated disturbance / optics / PD closed-loop model
-Implementation: independent Python and generated Octave
-reference_m usage: numeric parameters and targets only
+3DOF disturbance-filter augmentation and four-system validation
+reference_m usage: parameters only
 Python: 3.11.18
 NumPy:  2.4.6
 SciPy:  1.17.1
 Parameter source SHA-256: cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce60a501edd0
 [PASS] Structural matrix symmetry
        measured: {'mass': 0.0, 'stiffness': 0.0}
-       criterion: max|.-.^T| <= 1.000e-09
+       criterion: max symmetry error <= 1.000e-09
 [PASS] Stiffness rank 2 preserved
        measured: 2
-       criterion: rank(K) = 2
-
-===============================================================================
-OPEN-LOOP PLANT
-===============================================================================
-A =
-[[ 0.000000000000e+00  0.000000000000e+00  0.000000000000e+00  1.000000000000e+00  0.000000000000e+00  0.000000000000e+00]
- [ 0.000000000000e+00  0.000000000000e+00  0.000000000000e+00  0.000000000000e+00  1.000000000000e+00  0.000000000000e+00]
- [ 0.000000000000e+00  0.000000000000e+00  0.000000000000e+00  0.000000000000e+00  0.000000000000e+00  1.000000000000e+00]
- [-3.947841760436e+01 -0.000000000000e+00 -0.000000000000e+00 -8.884424024352e+00 -0.000000000000e+00 -0.000000000000e+00]
- [-0.000000000000e+00 -3.550000000000e+04 -0.000000000000e+00 -0.000000000000e+00 -1.884144368142e+00 -0.000000000000e+00]
- [-0.000000000000e+00 -0.000000000000e+00 -5.325000000000e+04 -0.000000000000e+00 -0.000000000000e+00 -2.307596151843e+00]]
-Bw =
-[[0.000000000000e+00]
- [0.000000000000e+00]
- [0.000000000000e+00]
- [2.886751345948e-02]
- [2.773003964827e-17]
- [2.041241452319e-02]]
-Bu =
-[[ 0.000000000000e+00]
- [ 0.000000000000e+00]
- [ 0.000000000000e+00]
- [-1.040834085586e-17]
- [ 5.000000000000e-02]
- [ 6.123724356958e-02]]
-Cz =
-[[-2.108342300744e-08  1.055486258394e-07  1.224744871392e+08  0.000000000000e+00  0.000000000000e+00  0.000000000000e+00]]
-Cy =
-[[-4.216684601488e-08  2.110972516789e-07  2.449489742783e+08  0.000000000000e+00  0.000000000000e+00  0.000000000000e+00]]
-
-===============================================================================
-PD CONTROLLER
-===============================================================================
-Ac = [[-10.]]
-Bc = [[1.]]
-Cc = [[-5.]]
-Dc = [[0.51]]
-[PASS] System dimensions
-       measured: {'A': (6, 6), 'Bw': (6, 1), 'Bu': (6, 1), 'Cz': (1, 6), 'Cy': (1, 6), 'Acl': (7, 7)}
-       criterion: open plant 6 states, closed loop 7 states
-[PASS] Proper PD controller feedthrough
-       measured: {'computed_dc': 0.51, 'expected_dc': 0.51}
-       criterion: Dc = Kp + Kd/tau_d
-
-===============================================================================
-OPEN-LOOP POLES
-===============================================================================
-[-4.442212012176  -4.443553762839j -4.442212012176  +4.443553762839j -1.153798075921-230.756730671068j -1.153798075921+230.756730671068j
- -0.942072184071-188.412081618987j -0.942072184071+188.412081618987j]
-max real part = -9.420721840708e-01
-[PASS] Open-loop asymptotic stability with ACS
-       measured: -0.9420721840708386
-       criterion: max real(eig(A)) < -1.000e-10
-[PASS] ACS removes pure rigid-body pole pair
-       measured: {'zero_pole_count': 0}
-       criterion: no open-loop pole at the origin after ACS stabilization
-
-===============================================================================
-CLOSED-LOOP POLES
-===============================================================================
-[-6.021873579776-2775.469984573704j -6.021873579776+2775.469984573704j -4.442212012176   -4.443553762839j -4.442212012176   +4.443553762839j
- -0.942072184071 -188.412081618988j -0.942072184071 +188.412081618988j -0.263848992292   +0.j            ]
-max real part = -2.638489922918e-01
-[PASS] Closed-loop asymptotic stability
-       measured: -0.2638489922918083
-       criterion: max real(eig(Acl)) < -1.000e-10
-
-===============================================================================
-DC GAIN (w -> z)
-===============================================================================
-open-loop  DC gain = 4.694835680750e+01
-closed-loop DC gain = 1.230012300123e+01
-relative change = 7.380073800738e-01
-[PASS] Feedback alters disturbance-to-performance DC gain
-       measured: {'open_dc': 46.9483568074963, 'closed_dc': 12.300123001225941, 'relative_change': 0.7380073800738013}
-       criterion: closed-loop DC gain differs measurably from open loop
-
-===============================================================================
-ANALYTIC MODAL TRANSFER-FUNCTION CHECK
-===============================================================================
-  2.000 Hz  analytic=+4.708798292e+01-2.571875642e-02j  state-space=+4.708798292e+01-2.571875642e-02j
- 15.000 Hz  analytic=+5.634638059e+01-2.762061911e-01j  state-space=+5.634638059e+01-2.762061911e-01j
- 45.000 Hz  analytic=-9.359880330e+01-2.287768905e+00j  state-space=-9.359880330e+01-2.287768905e+00j
-relative error = 2.679925545597e-16
-[PASS] Analytic modal vs state-space transfer function
-       measured: 2.6799255455968415e-16
-       criterion: relative error <= 1.000e-09
-
-===============================================================================
-PYTHON FREQUENCY RESPONSES (w -> z)
-===============================================================================
-   0.500 Hz  |ozw|=4.695705961e+01  |czw|=1.079016446e+00
-   1.000 Hz  |ozw|=4.698318740e+01  |czw|=6.094782009e-01
-   5.000 Hz  |ozw|=4.783490620e+01  |czw|=3.406137850e-01
-  10.000 Hz  |ozw|=5.070750001e+01  |czw|=3.287877182e-01
-  20.000 Hz  |ozw|=6.673828955e+01  |czw|=3.262314995e-01
-  29.990 Hz  |ozw|=1.408574932e+02  |czw|=3.264987979e-01
-  36.730 Hz  |ozw|=4.693556413e+03  |czw|=3.271033795e-01
-  50.000 Hz  |ozw|=5.500329092e+01  |czw|=3.289158670e-01
-  80.000 Hz  |ozw|=1.253665429e+01  |czw|=3.356093227e-01
-
-===============================================================================
-GNU OCTAVE CROSS-VALIDATION
-===============================================================================
-Generated: generated/stage3a/stage3a_verify.m
---- Octave stdout ---
-OCTAVE_STAGE3A_COMPLETED
-Open-loop poles:
-  -4.442212012175968e+00 + 4.443553762838588e+00i
-  -4.442212012175968e+00 - 4.443553762838588e+00i
-  -1.153798075921433e+00 + 2.307567306710685e+02i
-  -1.153798075921433e+00 - 2.307567306710685e+02i
-  -9.420721840708386e-01 + 1.884120816189874e+02i
-  -9.420721840708386e-01 - 1.884120816189874e+02i
-Closed-loop poles:
-  -6.021873579775573e+00 + 2.775469984573703e+03i
-  -6.021873579775573e+00 - 2.775469984573703e+03i
-  -4.442212012175970e+00 + 4.443553762838492e+00i
-  -4.442212012175970e+00 - 4.443553762838492e+00i
-  -9.420721840708035e-01 + 1.884120816189875e+02i
-  -9.420721840708035e-01 - 1.884120816189875e+02i
-  -2.638489922918093e-01 +                     0i
---- Octave stderr ---
-
-[PASS] Octave execution
-       measured: {'returncode': 0, 'completion_marker': True}
-       criterion: return code 0 and completion marker present
-open-pole relative error   = 0.0
-closed-pole relative error = 3.3779543907826274e-16
-ozw relative error         = 7.094797594453002e-18
-czw relative error         = 1.041868241042082e-16
-DC open relative error     = 1.5134560271695108e-16
-DC closed relative error   = 1.4441781104328816e-16
-[PASS] Python-Octave open-loop poles
-       measured: 0.0
-       criterion: relative pole error <= 1.000e-08
-[PASS] Python-Octave closed-loop poles
-       measured: 3.3779543907826274e-16
-       criterion: relative pole error <= 1.000e-08
-[PASS] Python-Octave open FRF ozw
-       measured: 7.094797594453002e-18
-       criterion: relative FRF error <= 1.000e-07
-[PASS] Python-Octave closed FRF czw
-       measured: 1.041868241042082e-16
-       criterion: relative FRF error <= 1.000e-07
-[PASS] Python-Octave DC gains
-       measured: {'open': 1.5134560271695108e-16, 'closed': 1.4441781104328816e-16}
-       criterion: relative DC error <= 1.000e-09
-
-===============================================================================
-STAGE 3A GATE SUMMARY
-===============================================================================
-PASS  Structural matrix symmetry
-PASS  Stiffness rank 2 preserved
-PASS  System dimensions
-PASS  Proper PD controller feedthrough
-PASS  Open-loop asymptotic stability with ACS
-PASS  ACS removes pure rigid-body pole pair
-PASS  Closed-loop asymptotic stability
-PASS  Feedback alters disturbance-to-performance DC gain
-PASS  Analytic modal vs state-space transfer function
-PASS  Octave execution
-PASS  Python-Octave open-loop poles
-PASS  Python-Octave closed-loop poles
-PASS  Python-Octave open FRF ozw
-PASS  Python-Octave closed FRF czw
-PASS  Python-Octave DC gains
-
-GATES_PASSED: 15/15
-METRICS_FILE: reports/stage3a_metrics.json
-STAGE3A_RESULT: PASS_PAPER_VALIDATED
-NEXT_AUTHORIZED_STAGE: STAGE3B_CROSSCHECK
+       criterion: rank(K)=2 for one structural rigid mode before ACS stabilization
+UNHANDLED_EXCEPTION
+STAGE3B_RESULT: ERROR
+STAGE3_RESULT: OPEN
+NEXT_AUTHORIZED_STAGE: NONE
+Traceback (most recent call last):
+  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 1337, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 781, in main
+    lpf_ozd = augment_with_filter(ozw, lpf)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ngst-repro/ngst-repro/run.py", line 494, in augment_with_filter
+    Bw = base_system["Bw"]
+         ~~~~~~~~~~~^^^^^^
+KeyError: 'Bw'

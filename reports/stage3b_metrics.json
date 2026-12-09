@@ -1,0 +1,8 @@
+{
+  "stage": "3B",
+  "status": "ERROR",
+  "stage3_status": "OPEN",
+  "exception_type": "KeyError",
+  "exception": "'Bw'",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/ngst-repro/ngst-repro/run.py\", line 1337, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run.py\", line 781, in main\n    lpf_ozd = augment_with_filter(ozw, lpf)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run.py\", line 494, in augment_with_filter\n    Bw = base_system[\"Bw\"]\n         ~~~~~~~~~~~^^^^^^\nKeyError: 'Bw'\n"
+}
