@@ -1,0 +1,625 @@
+{
+  "stage": "3A",
+  "stage_name": "3DOF disturbance / optics / PD closed loop",
+  "status": "PASS_PAPER_VALIDATED",
+  "implementation": "INDEPENDENT_PYTHON_AND_GENERATED_OCTAVE",
+  "reference_code_usage": "PARAMETERS_ONLY",
+  "final_literature_relative_error_limit": 0.05,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.8.0-1073-azure-x86_64-with-glibc2.35",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "parameter_source": {
+    "file": "reference_m/build_3dof_model.m",
+    "exists": true,
+    "sha256": "cece31bc58576caa20efa7619d75ddfc2dd10b1583bc4b95ee71ce60a501edd0",
+    "usage": "Numeric parameters and literature targets only."
+  },
+  "documented_assumptions": [
+    "PD derivative filter tau_d = 0.1 s makes C(s) proper.",
+    "Metrology output y = 2 z from reference parameters.",
+    "Loop feeds measurement y through spring-2 actuator Bu.",
+    "Controller feedthrough Dc retained for later sensitivity stage."
+  ],
+  "tolerances": {
+    "symmetry_absolute": 1e-09,
+    "stiffness_rank_tolerance": 1e-05,
+    "open_loop_rigid_pair_absolute": 1e-07,
+    "open_loop_flexible_real_part_upper": -1e-10,
+    "closed_loop_real_part_upper": -1e-10,
+    "analytic_tf_relative": 1e-09,
+    "controller_proper_check": 1e-12,
+    "octave_pole_relative": 1e-08,
+    "octave_zero_relative": 1e-07,
+    "octave_frf_relative": 1e-07,
+    "octave_dc_relative": 1e-09
+  },
+  "next_authorized_stage": "STAGE3B_CROSSCHECK",
+  "open_plant": {
+    "A": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        -39.47841760435743,
+        -0.0,
+        -0.0,
+        -8.884424024351935,
+        -0.0,
+        -0.0
+      ],
+      [
+        -0.0,
+        -35500.0,
+        -0.0,
+        -0.0,
+        -1.8841443681416772,
+        -0.0
+      ],
+      [
+        -0.0,
+        -0.0,
+        -53250.000000000015,
+        -0.0,
+        -0.0,
+        -2.3075961518428656
+      ]
+    ],
+    "Bw": [
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.028867513459481287
+      ],
+      [
+        2.7730039648273268e-17
+      ],
+      [
+        0.02041241452319315
+      ]
+    ],
+    "Bu": [
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        -1.0408340855860843e-17
+      ],
+      [
+        0.05000000000000005
+      ],
+      [
+        0.06123724356957942
+      ]
+    ],
+    "Cz": [
+      [
+        -2.1083423007439706e-08,
+        1.0554862583944669e-07,
+        122474487.1391589,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "Cy": [
+      [
+        -4.216684601487941e-08,
+        2.1109725167889337e-07,
+        244948974.2783178,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "omega": [
+      6.283185307179586,
+      188.41443681416771,
+      230.75961518428656
+    ],
+    "zeta": [
+      0.707,
+      0.005,
+      0.005
+    ]
+  },
+  "controller": {
+    "Ac": [
+      [
+        -10.0
+      ]
+    ],
+    "Bc": [
+      [
+        1.0
+      ]
+    ],
+    "Cc": [
+      [
+        -4.999999999999999
+      ]
+    ],
+    "Dc": [
+      [
+        0.51
+      ]
+    ]
+  },
+  "closed_loop": {
+    "A": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -39.47841760435743,
+        1.1205577960967761e-24,
+        1.3002513324569333e-09,
+        -8.884424024351935,
+        -0.0,
+        -0.0,
+        -5.20417042793042e-17
+      ],
+      [
+        1.075254573379426e-09,
+        -35500.000000005384,
+        -6246198.84409711,
+        -0.0,
+        -1.8841443681416772,
+        -0.0,
+        0.2500000000000002
+      ],
+      [
+        1.3169125241868012e-09,
+        -6.592777047143893e-09,
+        -7703249.999999996,
+        -0.0,
+        -0.0,
+        -2.3075961518428656,
+        0.30618621784789707
+      ],
+      [
+        -4.216684601487941e-08,
+        2.1109725167889337e-07,
+        244948974.2783178,
+        0.0,
+        0.0,
+        0.0,
+        -10.0
+      ]
+    ],
+    "Bw": [
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.028867513459481287
+      ],
+      [
+        2.7730039648273268e-17
+      ],
+      [
+        0.02041241452319315
+      ],
+      [
+        0.0
+      ]
+    ],
+    "Cz": [
+      [
+        -2.1083423007439706e-08,
+        1.0554862583944669e-07,
+        122474487.1391589,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "Cy": [
+      [
+        -4.216684601487941e-08,
+        2.1109725167889337e-07,
+        244948974.2783178,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "open_poles": [
+    {
+      "real": -4.442212012175968,
+      "imag": -4.443553762838588
+    },
+    {
+      "real": -4.442212012175968,
+      "imag": 4.443553762838588
+    },
+    {
+      "real": -1.1537980759214332,
+      "imag": -230.75673067106845
+    },
+    {
+      "real": -1.1537980759214332,
+      "imag": 230.75673067106845
+    },
+    {
+      "real": -0.9420721840708386,
+      "imag": -188.41208161898743
+    },
+    {
+      "real": -0.9420721840708386,
+      "imag": 188.41208161898743
+    }
+  ],
+  "closed_poles": [
+    {
+      "real": -6.021873579775541,
+      "imag": -2775.4699845737036
+    },
+    {
+      "real": -6.021873579775541,
+      "imag": 2775.4699845737036
+    },
+    {
+      "real": -4.442212012175974,
+      "imag": -4.443553762838531
+    },
+    {
+      "real": -4.442212012175974,
+      "imag": 4.443553762838531
+    },
+    {
+      "real": -0.9420721840708444,
+      "imag": -188.4120816189877
+    },
+    {
+      "real": -0.9420721840708444,
+      "imag": 188.4120816189877
+    },
+    {
+      "real": -0.2638489922918083,
+      "imag": 0.0
+    }
+  ],
+  "open_dc_gain": 46.9483568074963,
+  "closed_dc_gain": 12.300123001225941,
+  "dc_gain_relative_change": 0.7380073800738013,
+  "analytic_tf_relative_error": 2.6799255455968415e-16,
+  "frf_frequencies_hz": [
+    0.5,
+    1.0,
+    5.0,
+    10.0,
+    20.0,
+    29.99,
+    36.73,
+    50.0,
+    80.0
+  ],
+  "python_ozw": [
+    {
+      "real": 46.957059178291026,
+      "imag": -0.006393982712340716
+    },
+    {
+      "real": 46.98318565641181,
+      "imag": -0.012802200320195101
+    },
+    {
+      "real": 47.8348601762425,
+      "imag": -0.06635284111996667
+    },
+    {
+      "real": 50.70728073314685,
+      "imag": -0.14912280512055728
+    },
+    {
+      "real": 66.73628986393197,
+      "imag": -0.5166302183722183
+    },
+    {
+      "real": 140.81521391079335,
+      "imag": -3.4509291380450047
+    },
+    {
+      "real": -88.5839715482722,
+      "imag": -4692.720392175607
+    },
+    {
+      "real": -54.996294067138756,
+      "imag": -0.8772977580582038
+    },
+    {
+      "real": -12.536442207005516,
+      "imag": -0.07292105652731079
+    }
+  ],
+  "python_czw": [
+    {
+      "real": 0.40841252094185077,
+      "imag": -0.9987370543090435
+    },
+    {
+      "real": 0.34561493446581115,
+      "imag": -0.5020099545239216
+    },
+    {
+      "real": 0.3254189090166831,
+      "imag": -0.1005996231736444
+    },
+    {
+      "real": 0.3249102470330661,
+      "imag": -0.05034575454624556
+    },
+    {
+      "real": 0.3252520898134241,
+      "imag": -0.025260034471075422
+    },
+    {
+      "real": 0.32605890648826885,
+      "imag": -0.01694268424762032
+    },
+    {
+      "real": 0.32680767501090774,
+      "imag": -0.013905553914766444
+    },
+    {
+      "real": 0.3287529255756483,
+      "imag": -0.010351883275682231
+    },
+    {
+      "real": 0.33554099387909453,
+      "imag": -0.006771922911104153
+    }
+  ],
+  "octave": {
+    "open_poles_real": [
+      -4.442212012175968,
+      -4.442212012175968,
+      -1.1537980759214332,
+      -1.1537980759214332,
+      -0.9420721840708386,
+      -0.9420721840708386
+    ],
+    "open_poles_imag": [
+      4.443553762838588,
+      -4.443553762838588,
+      230.75673067106845,
+      -230.75673067106845,
+      188.41208161898743,
+      -188.41208161898743
+    ],
+    "closed_poles_real": [
+      -6.021873579775573,
+      -6.021873579775573,
+      -4.44221201217597,
+      -4.44221201217597,
+      -0.9420721840708035,
+      -0.9420721840708035,
+      -0.2638489922918093
+    ],
+    "closed_poles_imag": [
+      2775.4699845737027,
+      -2775.4699845737027,
+      4.4435537628384925,
+      -4.4435537628384925,
+      188.4120816189875,
+      -188.4120816189875,
+      0.0
+    ],
+    "open_pole_relative_error": 0.0,
+    "closed_pole_relative_error": 3.3779543907826274e-16,
+    "ozw_relative_error": 7.094797594453002e-18,
+    "czw_relative_error": 1.041868241042082e-16,
+    "dc_open": 46.948356807496296,
+    "dc_closed": 12.300123001225943,
+    "dc_open_relative_error": 1.5134560271695108e-16,
+    "dc_closed_relative_error": 1.4441781104328816e-16
+  },
+  "gates": [
+    {
+      "name": "Structural matrix symmetry",
+      "passed": true,
+      "measured": {
+        "mass": 0.0,
+        "stiffness": 0.0
+      },
+      "criterion": "max|.-.^T| <= 1.000e-09"
+    },
+    {
+      "name": "Stiffness rank 2 preserved",
+      "passed": true,
+      "measured": 2,
+      "criterion": "rank(K) = 2"
+    },
+    {
+      "name": "System dimensions",
+      "passed": true,
+      "measured": {
+        "A": [
+          6,
+          6
+        ],
+        "Bw": [
+          6,
+          1
+        ],
+        "Bu": [
+          6,
+          1
+        ],
+        "Cz": [
+          1,
+          6
+        ],
+        "Cy": [
+          1,
+          6
+        ],
+        "Acl": [
+          7,
+          7
+        ]
+      },
+      "criterion": "open plant 6 states, closed loop 7 states"
+    },
+    {
+      "name": "Proper PD controller feedthrough",
+      "passed": true,
+      "measured": {
+        "computed_dc": 0.51,
+        "expected_dc": 0.51
+      },
+      "criterion": "Dc = Kp + Kd/tau_d"
+    },
+    {
+      "name": "Open-loop asymptotic stability with ACS",
+      "passed": true,
+      "measured": -0.9420721840708386,
+      "criterion": "max real(eig(A)) < -1.000e-10"
+    },
+    {
+      "name": "ACS removes pure rigid-body pole pair",
+      "passed": true,
+      "measured": {
+        "zero_pole_count": 0
+      },
+      "criterion": "no open-loop pole at the origin after ACS stabilization"
+    },
+    {
+      "name": "Closed-loop asymptotic stability",
+      "passed": true,
+      "measured": -0.2638489922918083,
+      "criterion": "max real(eig(Acl)) < -1.000e-10"
+    },
+    {
+      "name": "Feedback alters disturbance-to-performance DC gain",
+      "passed": true,
+      "measured": {
+        "open_dc": 46.9483568074963,
+        "closed_dc": 12.300123001225941,
+        "relative_change": 0.7380073800738013
+      },
+      "criterion": "closed-loop DC gain differs measurably from open loop"
+    },
+    {
+      "name": "Analytic modal vs state-space transfer function",
+      "passed": true,
+      "measured": 2.6799255455968415e-16,
+      "criterion": "relative error <= 1.000e-09"
+    },
+    {
+      "name": "Octave execution",
+      "passed": true,
+      "measured": {
+        "returncode": 0,
+        "completion_marker": true
+      },
+      "criterion": "return code 0 and completion marker present"
+    },
+    {
+      "name": "Python-Octave open-loop poles",
+      "passed": true,
+      "measured": 0.0,
+      "criterion": "relative pole error <= 1.000e-08"
+    },
+    {
+      "name": "Python-Octave closed-loop poles",
+      "passed": true,
+      "measured": 3.3779543907826274e-16,
+      "criterion": "relative pole error <= 1.000e-08"
+    },
+    {
+      "name": "Python-Octave open FRF ozw",
+      "passed": true,
+      "measured": 7.094797594453002e-18,
+      "criterion": "relative FRF error <= 1.000e-07"
+    },
+    {
+      "name": "Python-Octave closed FRF czw",
+      "passed": true,
+      "measured": 1.041868241042082e-16,
+      "criterion": "relative FRF error <= 1.000e-07"
+    },
+    {
+      "name": "Python-Octave DC gains",
+      "passed": true,
+      "measured": {
+        "open": 1.5134560271695108e-16,
+        "closed": 1.4441781104328816e-16
+      },
+      "criterion": "relative DC error <= 1.000e-09"
+    }
+  ],
+  "passed_gate_count": 15,
+  "total_gate_count": 15,
+  "failed_gates": []
+}
