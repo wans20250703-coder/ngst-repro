@@ -1,0 +1,12 @@
+==== CHANNEL CHECK ====
+python 3.11.18
+numpy 2.4.6
+scipy 1.17.1
+sympy 1.14.0
+matplotlib 3.11.2
+cv2 5.1.0
+h5py 3.16.0
+6.4.0
+octave ok
+ 
+CHANNEL_RESULT: PASS
