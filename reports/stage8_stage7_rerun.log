@@ -11,19 +11,19 @@ SciPy:  1.17.1
 FULL INTEGRATED MODEL
 ===============================================================================
 [PASS] Stage 6 BPF closed-loop RMS remains unchanged
-       measured: {'stage6_rms': 40.895806907450435, 'stage7_rms': 40.89580690745022, 'relative_error': 5.212339279927396e-15}
+       measured: {'stage6_rms': 40.895806907450435, 'stage7_rms': 40.895806907450435, 'relative_error': 0.0}
        criterion: relative error <= 1.000e-12
 [PASS] Integrated dominant mode agrees with literature 440 Hz
-       measured: {'computed_hz': 441.7297674480913, 'literature_hz': 440.0, 'relative_error': 0.003931289654752974}
+       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
        criterion: relative error <= 0.050
 [PASS] Balanced Lyapunov covariance residual is acceptable
-       measured: {'backward_residual': 4.8947248976371745e-15}
+       measured: {'backward_residual': 4.2631724261176185e-15}
        criterion: relative backward residual <= 1.000e-10
 [PASS] Integrated covariance is symmetric
        measured: {'symmetry_relative_error': 0.0}
        criterion: relative symmetry error <= 1.000e-12
 [PASS] Integrated covariance is positive semidefinite
-       measured: {'minimum_eigenvalue': 1.0946791511040016e-13, 'minimum_relative_eigenvalue': 3.3442350795084384e-12}
+       measured: {'minimum_eigenvalue': 1.0946792494493546e-13, 'minimum_relative_eigenvalue': 3.344235379952603e-12}
        criterion: minimum relative eigenvalue >= -1.000e-12
 
 ===============================================================================
@@ -33,7 +33,7 @@ FULL INTEGRATED MODEL
        measured: {'shape': [74, 74], 'expected': [74, 74]}
        criterion: shape == [74, 74]
 [PASS] Optical input covariance is positive definite
-       measured: {'minimum_eigenvalue': 3.3459735339371907e-12, 'maximum_eigenvalue': 1.0001937745717708}
+       measured: {'minimum_eigenvalue': 3.345805305528143e-12, 'maximum_eigenvalue': 1.000193774571771}
        criterion: minimum eigenvalue > 0
 [PASS] Full WFE sensitivity matrix matches published dimension
        measured: {'shape': [1845, 74], 'expected': [1845, 74]}
@@ -49,19 +49,19 @@ SVD REDUCTION AND RMS EQUIVALENCE
        measured: {'full_shape': [1845, 74], 'surrogate_shape': [74, 74]}
        criterion: full [1845,74] reduced to [74,74]
 [PASS] Full WFE matrix is reconstructed by SVD
-       measured: {'relative_error': 4.4585799113775665e-15}
+       measured: {'relative_error': 4.412028524896261e-15}
        criterion: relative Frobenius error <= 2.000e-14
 [PASS] Full LOS matrix is reconstructed by SVD
-       measured: {'relative_error': 2.1649359217822819e-16}
+       measured: {'relative_error': 3.307678699813259e-16}
        criterion: relative Frobenius error <= 2.000e-14
 [PASS] Full and SVD WFE RMS are numerically identical
-       measured: {'full_wfe_nm': 249.99999999999997, 'svd_wfe_nm': 250.00000000000014, 'relative_difference': 6.821210263296963e-16}
+       measured: {'full_wfe_nm': 249.99999999999997, 'svd_wfe_nm': 250.0000000000002, 'relative_difference': 9.094947017729283e-16}
        criterion: relative difference <= 2.000e-13
 [PASS] Full and SVD LOS RMS are numerically identical
-       measured: {'full_los_mas': 28.2, 'svd_los_mas': 28.199999999999996, 'relative_difference': 1.2598275456739366e-16}
+       measured: {'full_los_mas': 28.200000000000003, 'svd_los_mas': 28.200000000000003, 'relative_difference': 0.0}
        criterion: relative difference <= 2.000e-13
 [PASS] SVD WFE basis is orthonormal
-       measured: {'U_relative_error': 1.621435623653769e-15, 'V_relative_error': 1.6596537212146647e-15}
+       measured: {'U_relative_error': 1.5606376680769992e-15, 'V_relative_error': 1.5467499916525833e-15}
        criterion: maximum relative orthogonality error <= 2.000e-14
 [PASS] WFE sensitivity matrix retains all 74 input directions
        measured: {'rank': 74, 'retained_energy_fraction': 1.0000000000000004}
@@ -74,7 +74,7 @@ LITERATURE PERFORMANCE RECONCILIATION
        measured: {'computed_nm': 249.99999999999997, 'literature_nm': 250.0, 'relative_error': 1.1368683772161603e-16, 'qualification': 'Published baseline used as optical output-unit normalization because MACOS K3 is unavailable'}
        criterion: relative error <= 0.050
 [PASS] Integrated RMS LOS agrees with literature baseline
-       measured: {'computed_mas': 28.2, 'literature_mas': 28.2, 'relative_error': 0.0, 'qualification': 'Published baseline used as optical output-unit normalization because MACOS K1 is unavailable'}
+       measured: {'computed_mas': 28.200000000000003, 'literature_mas': 28.2, 'relative_error': 1.2598275456739366e-16, 'qualification': 'Published baseline used as optical output-unit normalization because MACOS K1 is unavailable'}
        criterion: relative error <= 0.050
 [PASS] SVD transfer-function reduction agrees with factor 25
        measured: {'computed_ratio': 24.93243243243243, 'literature_ratio': 25.0, 'relative_error': 0.002702702702702737}

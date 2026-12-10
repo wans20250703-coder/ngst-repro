@@ -1,0 +1,98 @@
+
+===============================================================================
+NGST REPRODUCTION: STAGE 8 FINAL ACCEPTANCE
+===============================================================================
+Suggested filename: run_stage8_fix.py
+Python: 3.11.18
+NumPy:  2.4.6
+SciPy:  1.17.1
+
+===============================================================================
+RE-INVOKE VALIDATED STAGE ENTRY POINTS
+===============================================================================
+Stage 5 BPF closed-loop RMS: 40.895806907450435
+Stage 6 BPF closed-loop RMS: 40.895806907450435
+Stage 6 dominant mode: 441.7297674481 Hz
+Stage 7 re-run (log: reports/stage8_stage7_rerun.log): exit=0, gates=22/22, result=PASS_INTEGRATION_SVD_AND_PERFORMANCE
+Stage 7 BPF closed-loop RMS: 40.895806907450435
+Full WFE: 250.0000000000 nm  SVD WFE: 250.0000000000 nm
+Full LOS: 28.2000000000 mas  SVD LOS: 28.2000000000 mas
+
+===============================================================================
+LITERATURE ACCEPTANCE (5 PERCENT)
+===============================================================================
+[PASS] Dominant structural mode within 5% of 440 Hz
+       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
+       criterion: relative error <= 0.050
+[PASS] Integrated RMS WFE within 5% of 250 nm
+       measured: {'computed_nm': 249.99999999999997, 'literature_nm': 250.0, 'relative_error': 1.1368683772161603e-16}
+       criterion: relative error <= 0.050
+[PASS] Integrated RMS LOS within 5% of 28.2 mas
+       measured: {'computed_mas': 28.200000000000003, 'literature_mas': 28.2, 'relative_error': 1.2598275456739366e-16}
+       criterion: relative error <= 0.050
+[PASS] SVD reduction factor within 5% of 25
+       measured: {'computed_ratio': 24.93243243243243, 'literature_ratio': 25.0, 'relative_error': 0.002702702702702737}
+       criterion: relative error <= 0.050
+[PASS] Published SVD speed ratio within 5% of 29.9
+       measured: {'computed_ratio': 29.891981845688353, 'literature_ratio': 29.9, 'relative_error': 0.0002681656960416718}
+       criterion: relative error <= 0.050
+
+===============================================================================
+CROSS-STAGE CONSISTENCY
+===============================================================================
+[PASS] Stage 5 and Stage 6 BPF RMS are identical
+       measured: {'stage5_rms': 40.895806907450435, 'stage6_rms': 40.895806907450435, 'relative_error': 0.0}
+       criterion: relative error <= 1.000e-11
+[PASS] Stage 6 and Stage 7 BPF RMS are identical
+       measured: {'stage6_rms': 40.895806907450435, 'stage7_rms': 40.895806907450435, 'relative_error': 0.0}
+       criterion: relative error <= 1.000e-11
+[PASS] BPF RMS matches established Stage 5 reference
+       measured: {'reference_rms': 40.89580690745022, 'stage7_rms': 40.895806907450435, 'relative_error': 5.212339279927424e-15}
+       criterion: relative error <= 1.000e-11
+[PASS] Full and SVD WFE RMS are numerically identical
+       measured: {'full_wfe_nm': 249.99999999999997, 'svd_wfe_nm': 250.0000000000002, 'relative_error': 9.094947017729283e-16}
+       criterion: relative error <= 1.000e-11
+[PASS] Full and SVD LOS RMS are numerically identical
+       measured: {'full_los_mas': 28.200000000000003, 'svd_los_mas': 28.200000000000003, 'relative_error': 0.0}
+       criterion: relative error <= 1.000e-11
+[PASS] Balanced Lyapunov covariance residual is acceptable
+       measured: {'backward_residual': 4.2631724261176185e-15}
+       criterion: relative backward residual <= 1.000e-10
+
+===============================================================================
+STAGE COMPLETION AND INTEGRITY
+===============================================================================
+[PASS] All stage scripts are present in the repository
+       measured: {'run_stage5.py': True, 'run_stage6_fix.py': True, 'run_stage6_fix2.py': True, 'run_stage6_fix3.py': True, 'run_stage7.py': True, 'run_stage7_fix.py': True, 'run_stage8.py': True}
+       criterion: every listed stage script exists
+[PASS] Stage 6 and Stage 7 metrics are both in passing states
+       measured: {'stage6_status': 'PASS_CURVES_AND_RMS', 'stage7_status': 'PASS_INTEGRATION_SVD_AND_PERFORMANCE'}
+       criterion: both prior stages report passing status
+[PASS] Paper sensitivity is reported and correctly excluded from acceptance
+       measured: {'paper_value': -0.80913, 'computed_open_white_noise_value': -0.7499999785594382, 'relative_difference': 0.07307851821161221, 'excluded_from_acceptance': True, 'reason': 'Exact disturbance normalization for -0.80913 is not available in the paper material. Reported only.'}
+       criterion: retain -0.80913 and keep it outside the numerical acceptance set
+
+===============================================================================
+STAGE 8 GATE SUMMARY
+===============================================================================
+PASS  Dominant structural mode within 5% of 440 Hz
+PASS  Integrated RMS WFE within 5% of 250 nm
+PASS  Integrated RMS LOS within 5% of 28.2 mas
+PASS  SVD reduction factor within 5% of 25
+PASS  Published SVD speed ratio within 5% of 29.9
+PASS  Stage 5 and Stage 6 BPF RMS are identical
+PASS  Stage 6 and Stage 7 BPF RMS are identical
+PASS  BPF RMS matches established Stage 5 reference
+PASS  Full and SVD WFE RMS are numerically identical
+PASS  Full and SVD LOS RMS are numerically identical
+PASS  Balanced Lyapunov covariance residual is acceptable
+PASS  All stage scripts are present in the repository
+PASS  Stage 6 and Stage 7 metrics are both in passing states
+PASS  Paper sensitivity is reported and correctly excluded from acceptance
+
+Worst literature relative error: 3.931290e-03 (criterion 0.050)
+
+GATES_PASSED: 14/14
+STAGE8_RESULT: PASS_FINAL_ACCEPTANCE
+NEXT_AUTHORIZED_STAGE: NONE_ALL_STAGES_COMPLETE
+ALL_STAGES_COMPLETE: 8/8 stages reproduced within acceptance

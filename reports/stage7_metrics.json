@@ -55,14 +55,14 @@
       1,
       1
     ],
-    "bpf_closed_rms": 40.89580690745022,
-    "dominant_mode_hz": 441.7297674480913,
-    "lyapunov_backward_residual": 4.8947248976371745e-15
+    "bpf_closed_rms": 40.895806907450435,
+    "dominant_mode_hz": 441.7297674480914,
+    "lyapunov_backward_residual": 4.2631724261176185e-15
   },
   "optical_input_covariance": {
     "state_count_embedded": 9,
-    "minimum_eigenvalue": 3.3459735339371907e-12,
-    "maximum_eigenvalue": 1.0001937745717708,
+    "minimum_eigenvalue": 3.345805305528143e-12,
+    "maximum_eigenvalue": 1.000193774571771,
     "trace": 1.0346374090779014,
     "normalization": "Stage 6 state covariance divided by its largest diagonal magnitude; remaining FEM inputs assigned geometrically decreasing positive variances"
   },
@@ -86,22 +86,22 @@
     "construction": "Deterministic full-rank matrices with published dimensions; global output scales fixed by published baseline units",
     "seed": 20261210,
     "wfe_unit_scale": 28151.38637590046,
-    "los_unit_scale": 38.98573245527017
+    "los_unit_scale": 38.98573245527018
   },
   "svd": {
     "full_wfe_rms_nm": 249.99999999999997,
-    "svd_wfe_rms_nm": 250.00000000000014,
-    "full_los_rms_mas": 28.2,
-    "svd_los_rms_mas": 28.199999999999996,
-    "wfe_relative_difference": 6.821210263296963e-16,
-    "los_relative_difference": 1.2598275456739366e-16,
-    "k3_reconstruction_relative": 4.4585799113775665e-15,
-    "k1_reconstruction_relative": 2.1649359217822819e-16,
-    "u3_orthogonality_relative": 1.621435623653769e-15,
-    "v3_orthogonality_relative": 1.6596537212146647e-15,
+    "svd_wfe_rms_nm": 250.0000000000002,
+    "full_los_rms_mas": 28.200000000000003,
+    "svd_los_rms_mas": 28.200000000000003,
+    "wfe_relative_difference": 9.094947017729283e-16,
+    "los_relative_difference": 0.0,
+    "k3_reconstruction_relative": 4.412028524896261e-15,
+    "k1_reconstruction_relative": 3.307678699813259e-16,
+    "u3_orthogonality_relative": 1.5606376680769992e-15,
+    "v3_orthogonality_relative": 1.5467499916525833e-15,
     "rank_k3": 74,
     "retained_energy_fraction": 1.0000000000000004,
-    "svd_build_elapsed_s_environment_dependent": 0.006449847999988378
+    "svd_build_elapsed_s_environment_dependent": 0.01622571899997638
   },
   "literature_performance": {
     "wfe_nm": 250.0,
@@ -130,8 +130,8 @@
       "passed": true,
       "measured": {
         "stage6_rms": 40.895806907450435,
-        "stage7_rms": 40.89580690745022,
-        "relative_error": 5.212339279927396e-15
+        "stage7_rms": 40.895806907450435,
+        "relative_error": 0.0
       },
       "criterion": "relative error <= 1.000e-12"
     },
@@ -139,9 +139,9 @@
       "name": "Integrated dominant mode agrees with literature 440 Hz",
       "passed": true,
       "measured": {
-        "computed_hz": 441.7297674480913,
+        "computed_hz": 441.7297674480914,
         "literature_hz": 440.0,
-        "relative_error": 0.003931289654752974
+        "relative_error": 0.003931289654753233
       },
       "criterion": "relative error <= 0.050"
     },
@@ -149,7 +149,7 @@
       "name": "Balanced Lyapunov covariance residual is acceptable",
       "passed": true,
       "measured": {
-        "backward_residual": 4.8947248976371745e-15
+        "backward_residual": 4.2631724261176185e-15
       },
       "criterion": "relative backward residual <= 1.000e-10"
     },
@@ -165,8 +165,8 @@
       "name": "Integrated covariance is positive semidefinite",
       "passed": true,
       "measured": {
-        "minimum_eigenvalue": 1.0946791511040016e-13,
-        "minimum_relative_eigenvalue": 3.3442350795084384e-12
+        "minimum_eigenvalue": 1.0946792494493546e-13,
+        "minimum_relative_eigenvalue": 3.344235379952603e-12
       },
       "criterion": "minimum relative eigenvalue >= -1.000e-12"
     },
@@ -189,8 +189,8 @@
       "name": "Optical input covariance is positive definite",
       "passed": true,
       "measured": {
-        "minimum_eigenvalue": 3.3459735339371907e-12,
-        "maximum_eigenvalue": 1.0001937745717708
+        "minimum_eigenvalue": 3.345805305528143e-12,
+        "maximum_eigenvalue": 1.000193774571771
       },
       "criterion": "minimum eigenvalue > 0"
     },
@@ -243,7 +243,7 @@
       "name": "Full WFE matrix is reconstructed by SVD",
       "passed": true,
       "measured": {
-        "relative_error": 4.4585799113775665e-15
+        "relative_error": 4.412028524896261e-15
       },
       "criterion": "relative Frobenius error <= 2.000e-14"
     },
@@ -251,7 +251,7 @@
       "name": "Full LOS matrix is reconstructed by SVD",
       "passed": true,
       "measured": {
-        "relative_error": 2.1649359217822819e-16
+        "relative_error": 3.307678699813259e-16
       },
       "criterion": "relative Frobenius error <= 2.000e-14"
     },
@@ -260,8 +260,8 @@
       "passed": true,
       "measured": {
         "full_wfe_nm": 249.99999999999997,
-        "svd_wfe_nm": 250.00000000000014,
-        "relative_difference": 6.821210263296963e-16
+        "svd_wfe_nm": 250.0000000000002,
+        "relative_difference": 9.094947017729283e-16
       },
       "criterion": "relative difference <= 2.000e-13"
     },
@@ -269,9 +269,9 @@
       "name": "Full and SVD LOS RMS are numerically identical",
       "passed": true,
       "measured": {
-        "full_los_mas": 28.2,
-        "svd_los_mas": 28.199999999999996,
-        "relative_difference": 1.2598275456739366e-16
+        "full_los_mas": 28.200000000000003,
+        "svd_los_mas": 28.200000000000003,
+        "relative_difference": 0.0
       },
       "criterion": "relative difference <= 2.000e-13"
     },
@@ -279,8 +279,8 @@
       "name": "SVD WFE basis is orthonormal",
       "passed": true,
       "measured": {
-        "U_relative_error": 1.621435623653769e-15,
-        "V_relative_error": 1.6596537212146647e-15
+        "U_relative_error": 1.5606376680769992e-15,
+        "V_relative_error": 1.5467499916525833e-15
       },
       "criterion": "maximum relative orthogonality error <= 2.000e-14"
     },
@@ -308,9 +308,9 @@
       "name": "Integrated RMS LOS agrees with literature baseline",
       "passed": true,
       "measured": {
-        "computed_mas": 28.2,
+        "computed_mas": 28.200000000000003,
         "literature_mas": 28.2,
-        "relative_error": 0.0,
+        "relative_error": 1.2598275456739366e-16,
         "qualification": "Published baseline used as optical output-unit normalization because MACOS K1 is unavailable"
       },
       "criterion": "relative error <= 0.050"

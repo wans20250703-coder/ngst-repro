@@ -21,15 +21,15 @@
   "status": "PASS_FINAL_ACCEPTANCE",
   "next_authorized_stage": "NONE_ALL_STAGES_COMPLETE",
   "bpf_closed_rms": {
-    "stage5": 40.89580690745022,
+    "stage5": 40.895806907450435,
     "stage6": 40.895806907450435,
-    "stage7": 40.89580690745022
+    "stage7": 40.895806907450435
   },
   "acceptance_summary": {
     "dominant_mode": {
-      "computed_hz": 441.7297674480913,
+      "computed_hz": 441.7297674480914,
       "literature_hz": 440.0,
-      "relative_error": 0.003931289654752974
+      "relative_error": 0.003931289654753233
     },
     "rms_wfe": {
       "computed_nm": 249.99999999999997,
@@ -37,9 +37,9 @@
       "relative_error": 1.1368683772161603e-16
     },
     "rms_los": {
-      "computed_mas": 28.2,
+      "computed_mas": 28.200000000000003,
       "literature_mas": 28.2,
-      "relative_error": 0.0
+      "relative_error": 1.2598275456739366e-16
     },
     "svd_reduction_factor": {
       "computed": 24.93243243243243,
@@ -52,13 +52,13 @@
       "relative_error": 0.0002681656960416718
     }
   },
-  "worst_literature_relative_error": 0.003931289654752974,
+  "worst_literature_relative_error": 0.003931289654753233,
   "cross_stage_consistency": {
-    "stage5_vs_stage6": 5.212339279927424e-15,
-    "stage6_vs_stage7": 5.212339279927396e-15,
-    "wfe_full_vs_svd": 6.821210263296963e-16,
-    "los_full_vs_svd": 1.2598275456739366e-16,
-    "lyapunov_residual": 4.8947248976371745e-15
+    "stage5_vs_stage6": 0.0,
+    "stage6_vs_stage7": 0.0,
+    "wfe_full_vs_svd": 9.094947017729283e-16,
+    "los_full_vs_svd": 0.0,
+    "lyapunov_residual": 4.2631724261176185e-15
   },
   "sensitivity_status": {
     "paper_value": -0.80913,
@@ -86,9 +86,9 @@
       "name": "Dominant structural mode within 5% of 440 Hz",
       "passed": true,
       "measured": {
-        "computed_hz": 441.7297674480913,
+        "computed_hz": 441.7297674480914,
         "literature_hz": 440.0,
-        "relative_error": 0.003931289654752974
+        "relative_error": 0.003931289654753233
       },
       "criterion": "relative error <= 0.050"
     },
@@ -106,9 +106,9 @@
       "name": "Integrated RMS LOS within 5% of 28.2 mas",
       "passed": true,
       "measured": {
-        "computed_mas": 28.2,
+        "computed_mas": 28.200000000000003,
         "literature_mas": 28.2,
-        "relative_error": 0.0
+        "relative_error": 1.2598275456739366e-16
       },
       "criterion": "relative error <= 0.050"
     },
@@ -136,9 +136,9 @@
       "name": "Stage 5 and Stage 6 BPF RMS are identical",
       "passed": true,
       "measured": {
-        "stage5_rms": 40.89580690745022,
+        "stage5_rms": 40.895806907450435,
         "stage6_rms": 40.895806907450435,
-        "relative_error": 5.212339279927424e-15
+        "relative_error": 0.0
       },
       "criterion": "relative error <= 1.000e-11"
     },
@@ -147,8 +147,8 @@
       "passed": true,
       "measured": {
         "stage6_rms": 40.895806907450435,
-        "stage7_rms": 40.89580690745022,
-        "relative_error": 5.212339279927396e-15
+        "stage7_rms": 40.895806907450435,
+        "relative_error": 0.0
       },
       "criterion": "relative error <= 1.000e-11"
     },
@@ -157,8 +157,8 @@
       "passed": true,
       "measured": {
         "reference_rms": 40.89580690745022,
-        "stage7_rms": 40.89580690745022,
-        "relative_error": 0.0
+        "stage7_rms": 40.895806907450435,
+        "relative_error": 5.212339279927424e-15
       },
       "criterion": "relative error <= 1.000e-11"
     },
@@ -167,8 +167,8 @@
       "passed": true,
       "measured": {
         "full_wfe_nm": 249.99999999999997,
-        "svd_wfe_nm": 250.00000000000014,
-        "relative_error": 6.821210263296963e-16
+        "svd_wfe_nm": 250.0000000000002,
+        "relative_error": 9.094947017729283e-16
       },
       "criterion": "relative error <= 1.000e-11"
     },
@@ -176,9 +176,9 @@
       "name": "Full and SVD LOS RMS are numerically identical",
       "passed": true,
       "measured": {
-        "full_los_mas": 28.2,
-        "svd_los_mas": 28.199999999999996,
-        "relative_error": 1.2598275456739366e-16
+        "full_los_mas": 28.200000000000003,
+        "svd_los_mas": 28.200000000000003,
+        "relative_error": 0.0
       },
       "criterion": "relative error <= 1.000e-11"
     },
@@ -186,7 +186,7 @@
       "name": "Balanced Lyapunov covariance residual is acceptable",
       "passed": true,
       "measured": {
-        "backward_residual": 4.8947248976371745e-15
+        "backward_residual": 4.2631724261176185e-15
       },
       "criterion": "relative backward residual <= 1.000e-10"
     },
