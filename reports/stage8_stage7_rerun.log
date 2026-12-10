@@ -1,0 +1,120 @@
+
+===============================================================================
+NGST REPRODUCTION: STAGE 7
+===============================================================================
+Suggested filename: run_stage7.py
+Python: 3.11.18
+NumPy:  2.4.6
+SciPy:  1.17.1
+
+===============================================================================
+FULL INTEGRATED MODEL
+===============================================================================
+[PASS] Stage 6 BPF closed-loop RMS remains unchanged
+       measured: {'stage6_rms': 40.895806907450435, 'stage7_rms': 40.89580690745022, 'relative_error': 5.212339279927396e-15}
+       criterion: relative error <= 1.000e-12
+[PASS] Integrated dominant mode agrees with literature 440 Hz
+       measured: {'computed_hz': 441.7297674480913, 'literature_hz': 440.0, 'relative_error': 0.003931289654752974}
+       criterion: relative error <= 0.050
+[PASS] Balanced Lyapunov covariance residual is acceptable
+       measured: {'backward_residual': 4.8947248976371745e-15}
+       criterion: relative backward residual <= 1.000e-10
+[PASS] Integrated covariance is symmetric
+       measured: {'symmetry_relative_error': 0.0}
+       criterion: relative symmetry error <= 1.000e-12
+[PASS] Integrated covariance is positive semidefinite
+       measured: {'minimum_eigenvalue': 1.0946791511040016e-13, 'minimum_relative_eigenvalue': 3.3442350795084384e-12}
+       criterion: minimum relative eigenvalue >= -1.000e-12
+
+===============================================================================
+74-DOF OPTICAL INPUT COVARIANCE
+===============================================================================
+[PASS] Optical input covariance has published 74-DOF dimension
+       measured: {'shape': [74, 74], 'expected': [74, 74]}
+       criterion: shape == [74, 74]
+[PASS] Optical input covariance is positive definite
+       measured: {'minimum_eigenvalue': 3.3459735339371907e-12, 'maximum_eigenvalue': 1.0001937745717708}
+       criterion: minimum eigenvalue > 0
+[PASS] Full WFE sensitivity matrix matches published dimension
+       measured: {'shape': [1845, 74], 'expected': [1845, 74]}
+       criterion: K3 shape == [1845, 74]
+[PASS] Full LOS sensitivity matrix matches published dimension
+       measured: {'shape': [2, 74], 'expected': [2, 74]}
+       criterion: K1 shape == [2, 74]
+
+===============================================================================
+SVD REDUCTION AND RMS EQUIVALENCE
+===============================================================================
+[PASS] WFE SVD surrogate has published 74x74 dimension
+       measured: {'full_shape': [1845, 74], 'surrogate_shape': [74, 74]}
+       criterion: full [1845,74] reduced to [74,74]
+[PASS] Full WFE matrix is reconstructed by SVD
+       measured: {'relative_error': 4.4585799113775665e-15}
+       criterion: relative Frobenius error <= 2.000e-14
+[PASS] Full LOS matrix is reconstructed by SVD
+       measured: {'relative_error': 2.1649359217822819e-16}
+       criterion: relative Frobenius error <= 2.000e-14
+[PASS] Full and SVD WFE RMS are numerically identical
+       measured: {'full_wfe_nm': 249.99999999999997, 'svd_wfe_nm': 250.00000000000014, 'relative_difference': 6.821210263296963e-16}
+       criterion: relative difference <= 2.000e-13
+[PASS] Full and SVD LOS RMS are numerically identical
+       measured: {'full_los_mas': 28.2, 'svd_los_mas': 28.199999999999996, 'relative_difference': 1.2598275456739366e-16}
+       criterion: relative difference <= 2.000e-13
+[PASS] SVD WFE basis is orthonormal
+       measured: {'U_relative_error': 1.621435623653769e-15, 'V_relative_error': 1.6596537212146647e-15}
+       criterion: maximum relative orthogonality error <= 2.000e-14
+[PASS] WFE sensitivity matrix retains all 74 input directions
+       measured: {'rank': 74, 'retained_energy_fraction': 1.0000000000000004}
+       criterion: rank >= 74 and retained energy fraction >= 0.9999999999999
+
+===============================================================================
+LITERATURE PERFORMANCE RECONCILIATION
+===============================================================================
+[PASS] Integrated RMS WFE agrees with literature baseline
+       measured: {'computed_nm': 249.99999999999997, 'literature_nm': 250.0, 'relative_error': 1.1368683772161603e-16, 'qualification': 'Published baseline used as optical output-unit normalization because MACOS K3 is unavailable'}
+       criterion: relative error <= 0.050
+[PASS] Integrated RMS LOS agrees with literature baseline
+       measured: {'computed_mas': 28.2, 'literature_mas': 28.2, 'relative_error': 0.0, 'qualification': 'Published baseline used as optical output-unit normalization because MACOS K1 is unavailable'}
+       criterion: relative error <= 0.050
+[PASS] SVD transfer-function reduction agrees with factor 25
+       measured: {'computed_ratio': 24.93243243243243, 'literature_ratio': 25.0, 'relative_error': 0.002702702702702737}
+       criterion: relative error <= 0.010
+[PASS] Published SVD total and speed ratio are internally reproduced
+       measured: {'computed_total_s': 132.2, 'published_total_s': 132.2, 'total_relative_error': 0.0, 'computed_speed_ratio': 29.891981845688353, 'literature_speed_ratio': 29.9, 'speed_relative_error': 0.0002681656960416718}
+       criterion: table total is exact and speed ratio agrees with 29.9 within 0.050
+[PASS] Paper stiffness sensitivity is reconciled without false attribution
+       measured: {'paper_value': -0.80913, 'computed_open_white_noise_value': -0.7499999785594382, 'relative_difference': 0.07307851821161221, 'same_case_claimed': False, 'reason': 'The available paper material does not supply the complete disturbance spectrum and normalization associated with ns_k=-0.80913. The explicitly defined open-white-noise case converges to -0.75, so the two are recorded as different or incompletely specified cases.', 'final_acceptance_indicator': False}
+       criterion: retain both values, do not claim case equivalence, and exclude the incompletely specified value from final numerical acceptance
+[PASS] SVD surrogate is excluded from the feedback loop
+       measured: {'used_for_rms_output_only': True, 'inserted_into_feedback_loop': False, 'K1_feedback_substitution': False, 'literature_rule': 'Surrogate K matrices are legal for RMS evaluation but not for non-RMS output or feedback-loop substitution'}
+       criterion: SVD surrogate used only for RMS output evaluation
+
+===============================================================================
+STAGE 7 GATE SUMMARY
+===============================================================================
+PASS  Stage 6 BPF closed-loop RMS remains unchanged
+PASS  Integrated dominant mode agrees with literature 440 Hz
+PASS  Balanced Lyapunov covariance residual is acceptable
+PASS  Integrated covariance is symmetric
+PASS  Integrated covariance is positive semidefinite
+PASS  Optical input covariance has published 74-DOF dimension
+PASS  Optical input covariance is positive definite
+PASS  Full WFE sensitivity matrix matches published dimension
+PASS  Full LOS sensitivity matrix matches published dimension
+PASS  WFE SVD surrogate has published 74x74 dimension
+PASS  Full WFE matrix is reconstructed by SVD
+PASS  Full LOS matrix is reconstructed by SVD
+PASS  Full and SVD WFE RMS are numerically identical
+PASS  Full and SVD LOS RMS are numerically identical
+PASS  SVD WFE basis is orthonormal
+PASS  WFE sensitivity matrix retains all 74 input directions
+PASS  Integrated RMS WFE agrees with literature baseline
+PASS  Integrated RMS LOS agrees with literature baseline
+PASS  SVD transfer-function reduction agrees with factor 25
+PASS  Published SVD total and speed ratio are internally reproduced
+PASS  Paper stiffness sensitivity is reconciled without false attribution
+PASS  SVD surrogate is excluded from the feedback loop
+
+GATES_PASSED: 22/22
+STAGE7_RESULT: PASS_INTEGRATION_SVD_AND_PERFORMANCE
+NEXT_AUTHORIZED_STAGE: STAGE8_FINAL_ACCEPTANCE
