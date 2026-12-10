@@ -1,36 +1,143 @@
-Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 1376, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 681, in main
-    bpf_lyapunov = s5.scaled_lyapunov_rms(
-                   ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 459, in scaled_lyapunov_rms
-    D = np.asarray(system["D"], dtype=float)
-                   ~~~~~~^^^^^
-KeyError: 'D'
+
+===============================================================================
+NGST REPRODUCTION: STAGE 6 FIX 2
+===============================================================================
+Suggested filename: run_stage6_fix2.py
+Correction: restore zero direct-feedthrough matrix D
+ABCD_PREFLIGHT: PASS
+  ozw: A=[6, 6] B=[6, 1] C=[1, 6] D=[1, 1] ||D||=0.0e+00
+  czw: A=[7, 7] B=[7, 1] C=[1, 7] D=[1, 1] ||D||=0.0e+00
+  lpf_czd: A=[8, 8] B=[8, 1] C=[1, 8] D=[1, 1] ||D||=0.0e+00
+  bpf_czd: A=[9, 9] B=[9, 1] C=[1, 9] D=[1, 1] ||D||=0.0e+00
+  open_plant_sensitivity_case: A=[6, 6] B=[6, 1] C=[1, 6] D=[1, 1] ||D||=0.0e+00
+  isolated_bpf: A=[2, 2] B=[2, 1] C=[1, 2] D=[1, 1] ||D||=0.0e+00
 
 ===============================================================================
 NGST REPRODUCTION: STAGE 6 FIXED
 ===============================================================================
-Suggested filename: run_stage6_fix.py
+Suggested filename: run_stage6_fix2.py
 Python:     3.11.18
 NumPy:      2.4.6
 SciPy:      1.17.1
 Matplotlib: 3.11.2
 Flexible natural frequencies [Hz]: 29.987088969, 36.726533423
-UNHANDLED_EXCEPTION
-STAGE6_RESULT: ERROR
+[PASS] Stage 5 BPF closed-loop RMS reproduced
+       measured: {'stage5_rms': 40.89580690745022, 'stage6_rms': 40.895806907450435, 'relative_error': 5.212339279927424e-15}
+       criterion: relative error <= 1.000e-12
+[PASS] Closed-loop dominant mode agrees with literature 440 Hz
+       measured: {'computed_hz': 441.7297674480914, 'literature_hz': 440.0, 'relative_error': 0.003931289654753233}
+       criterion: relative error <= 0.050
+
+===============================================================================
+FREQUENCY SWEEP
+===============================================================================
+Grid: 240001 logarithmic points from 0.001 Hz to 5000 Hz
+Sweep complete.
+[FAIL] Open-loop OPD peak 1 matches flexible mode
+       measured: {'mode': 1, 'target_hz': 29.987088968850372, 'search_low_hz': 22.212658495444717, 'search_high_hz': 33.18616918627167, 'peak_hz': 33.18482022942566, 'peak_magnitude': 255.44282271112795, 'relative_error': 0.10663693511220744}
+       criterion: peak-frequency relative error <= 1.000e-02
+[PASS] Open-loop OPD peak 2 matches flexible mode
+       measured: {'mode': 2, 'target_hz': 36.726533422562795, 'search_low_hz': 33.18616918627167, 'search_high_hz': 49.58082012045978, 'peak_hz': 36.72461780027327, 'peak_magnitude': 4694.8251134741695, 'relative_error': 5.215908257615462e-05}
+       criterion: peak-frequency relative error <= 1.000e-02
+[PASS] Closed loop attenuates dominant flexible resonance
+       measured: {'open_peak': 4694.8251134741695, 'closed_peak': 0.32884732633151065, 'open_to_closed_ratio': 14276.610261204682}
+       criterion: open/closed ratio >= 1.050
+[PASS] BPF peak lies inside rise-rolloff band
+       measured: {'peak_hz': 10.000249012459712, 'rise_hz': 1.0, 'rolloff_hz': 100.0}
+       criterion: peak between 1 Hz and 100 Hz
+
+===============================================================================
+FINITE-GRID CUMULATIVE RMS
+===============================================================================
+czw        grid=183.584457586149 lyap=183.585340270890 rel=4.808035e-06 monotonic=True
+[PASS] Finite-grid cumulative RMS valid for czw
+       measured: {'final_grid_rms': 183.58445758614945, 'lyapunov_rms': 183.58534027088967, 'relative_error': 4.808034992971512e-06, 'minimum_increment': 1.1409724720579106e-08, 'monotonic': True}
+       criterion: relative error <= 1.000e-04 and curve is non-decreasing
+lpf_czd    grid=41.129579479304 lyap=41.133257117354 rel=8.940790e-05 monotonic=True
+[PASS] Finite-grid cumulative RMS valid for lpf_czd
+       measured: {'final_grid_rms': 41.12957947930381, 'lyapunov_rms': 41.13325711735364, 'relative_error': 8.940789783160682e-05, 'minimum_increment': 2.036415480688447e-11, 'monotonic': True}
+       criterion: relative error <= 1.000e-04 and curve is non-decreasing
+bpf_czd    grid=40.895806856848 lyap=40.895806907450 rel=1.237341e-09 monotonic=True
+[PASS] Finite-grid cumulative RMS valid for bpf_czd
+       measured: {'final_grid_rms': 40.89580685684836, 'lyapunov_rms': 40.895806907450435, 'relative_error': 1.2373414108994823e-09, 'minimum_increment': 2.0477841644606087e-11, 'monotonic': True}
+       criterion: relative error <= 1.000e-04 and curve is non-decreasing
+
+===============================================================================
+INFINITE-BAND ADAPTIVE PARSEVAL CHECK
+===============================================================================
+czw        adaptive=183.585340270858 lyap=183.585340270890 rel=3.484317e-13
+[PASS] Infinite-band Parseval consistency for czw
+       measured: {'variance': 33703.5771623666, 'estimated_absolute_error': 0.00010964241855582202, 'rms': 183.5853402708577, 'lyapunov_variance': 33703.577162378344, 'lyapunov_rms': 183.58534027088967, 'relative_error': 3.4843172677826696e-13}
+       criterion: adaptive PSD variance vs Lyapunov relative error <= 2.000e-05
+lpf_czd    adaptive=41.133257117347 lyap=41.133257117354 rel=3.428186e-13
+[PASS] Infinite-band Parseval consistency for lpf_czd
+       measured: {'variance': 1691.9448410817436, 'estimated_absolute_error': 6.537832428210599e-06, 'rms': 41.13325711734659, 'lyapunov_variance': 1691.9448410823236, 'lyapunov_rms': 41.13325711735364, 'relative_error': 3.4281864985896603e-13}
+       criterion: adaptive PSD variance vs Lyapunov relative error <= 2.000e-05
+bpf_czd    adaptive=40.895806907442 lyap=40.895806907450 rel=4.283818e-13
+[PASS] Infinite-band Parseval consistency for bpf_czd
+       measured: {'variance': 1672.4670226107542, 'estimated_absolute_error': 5.398670631207025e-06, 'rms': 40.895806907441674, 'lyapunov_variance': 1672.4670226114706, 'lyapunov_rms': 40.895806907450435, 'relative_error': 4.283818106039052e-13}
+       criterion: adaptive PSD variance vs Lyapunov relative error <= 2.000e-05
+
+===============================================================================
+OPEN-LOOP STIFFNESS SENSITIVITY
+===============================================================================
+Open white-noise RMS: 5042.957426150096
+Computed sensitivity: -0.7499999786
+Fine sensitivity:     -0.7499999987
+Paper target retained for Stage 7: -0.80913
+[PASS] Open-loop stiffness sensitivity is Richardson-converged
+       measured: {'case': 'open_loop_unit_white_noise_opd', 'base_rms': 5042.957426150096, 'derivative_h0p02': -3783.431963698513, 'derivative_h0p01': -3782.521462041177, 'derivative_h0p005': -3782.2939126539495, 'sensitivity': -0.7499999785594382, 'sensitivity_fine': -0.7499999986606342, 'richardson_relative_difference': 2.6801595339507075e-08, 'paper_value': -0.80913, 'relative_difference_from_paper': 0.07307851821161221, 'paper_comparison_is_acceptance_gate': False, 'reason': 'The exact disturbance spectrum and normalization attached to paper ns_k=-0.80913 have not yet been established from the cited equation/table. Stage 7 must reconcile the case.'}
+       criterion: negative sensitivity and Richardson relative difference <= 5.000e-03
+[PASS] Paper sensitivity target is preserved without false case attribution
+       measured: {'paper_value': -0.80913, 'current_computed_case': 'open_loop_unit_white_noise_opd', 'direct_acceptance_comparison_applied': False, 'reason': 'No equation-level evidence currently establishes that the paper value uses the open-loop unit-white-noise case.', 'required_resolution_stage': 'STAGE7_LITERATURE_RECONCILIATION'}
+       criterion: retain -0.80913 and defer only its exact case mapping to Stage 7
+
+===============================================================================
+FIGURE GENERATION
+===============================================================================
+reports/figures/fig6_1_disturbance_psd.png: 90542 bytes
+[PASS] Figure written: fig6_1_disturbance_psd.png
+       measured: {'path': 'reports/figures/fig6_1_disturbance_psd.png', 'bytes': 90542}
+       criterion: file exists and size >= 5000 bytes
+reports/figures/fig6_2_opd_frequency_response.png: 102031 bytes
+[PASS] Figure written: fig6_2_opd_frequency_response.png
+       measured: {'path': 'reports/figures/fig6_2_opd_frequency_response.png', 'bytes': 102031}
+       criterion: file exists and size >= 5000 bytes
+reports/figures/fig6_3_cumulative_rms.png: 76859 bytes
+[PASS] Figure written: fig6_3_cumulative_rms.png
+       measured: {'path': 'reports/figures/fig6_3_cumulative_rms.png', 'bytes': 76859}
+       criterion: file exists and size >= 5000 bytes
+reports/figures/fig6_4_sensitivity_bar.png: 61515 bytes
+[PASS] Figure written: fig6_4_sensitivity_bar.png
+       measured: {'path': 'reports/figures/fig6_4_sensitivity_bar.png', 'bytes': 61515}
+       criterion: file exists and size >= 5000 bytes
+
+===============================================================================
+STAGE 6 FIXED GATE SUMMARY
+===============================================================================
+PASS  Stage 5 BPF closed-loop RMS reproduced
+PASS  Closed-loop dominant mode agrees with literature 440 Hz
+FAIL  Open-loop OPD peak 1 matches flexible mode
+PASS  Open-loop OPD peak 2 matches flexible mode
+PASS  Closed loop attenuates dominant flexible resonance
+PASS  BPF peak lies inside rise-rolloff band
+PASS  Finite-grid cumulative RMS valid for czw
+PASS  Finite-grid cumulative RMS valid for lpf_czd
+PASS  Finite-grid cumulative RMS valid for bpf_czd
+PASS  Infinite-band Parseval consistency for czw
+PASS  Infinite-band Parseval consistency for lpf_czd
+PASS  Infinite-band Parseval consistency for bpf_czd
+PASS  Open-loop stiffness sensitivity is Richardson-converged
+PASS  Paper sensitivity target is preserved without false case attribution
+PASS  Figure written: fig6_1_disturbance_psd.png
+PASS  Figure written: fig6_2_opd_frequency_response.png
+PASS  Figure written: fig6_3_cumulative_rms.png
+PASS  Figure written: fig6_4_sensitivity_bar.png
+
+GATES_PASSED: 17/18
+METRICS_FILE: reports/stage6_metrics.json
+FIGURE_DIR: reports/figures
+FAILED_GATES: Open-loop OPD peak 1 matches flexible mode
+STAGE6_RESULT: FAIL
 PHYSICAL_MODEL_FAILURE: NO
 NEXT_AUTHORIZED_STAGE: NONE
-Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 1376, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage6_fix.py", line 681, in main
-    bpf_lyapunov = s5.scaled_lyapunov_rms(
-                   ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage5.py", line 459, in scaled_lyapunov_rms
-    D = np.asarray(system["D"], dtype=float)
-                   ~~~~~~^^^^^
-KeyError: 'D'
