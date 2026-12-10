@@ -1,0 +1,11 @@
+{
+  "stage": "7",
+  "suggested_filename": "run_stage7.py",
+  "status": "ERROR",
+  "physical_model_failure": false,
+  "next_authorized_stage": "NONE",
+  "exception_type": "RuntimeError",
+  "exception": "Internal gate-count error: expected 20, got 22",
+  "error_first_line": "RuntimeError: Internal gate-count error: expected 20, got 22",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage7.py\", line 1786, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/home/runner/work/ngst-repro/ngst-repro/run_stage7.py\", line 1600, in main\n    raise RuntimeError(\nRuntimeError: Internal gate-count error: expected 20, got 22\n"
+}
