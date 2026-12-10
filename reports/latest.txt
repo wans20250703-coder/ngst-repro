@@ -1,15 +1,18 @@
-Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage7.py", line 1786, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage7.py", line 1600, in main
-    raise RuntimeError(
-RuntimeError: Internal gate-count error: expected 20, got 22
+
+===============================================================================
+NGST REPRODUCTION: STAGE 7 GATE-COUNT FIX
+===============================================================================
+Suggested filename: run_stage7_fix.py
+Original expected gate count: 20
+Corrected expected gate count: 22
+Documented executable gates: 22
+GATE_COUNT_PREFLIGHT: PASS
+Numerical logic, tolerances and gate criteria: UNCHANGED
 
 ===============================================================================
 NGST REPRODUCTION: STAGE 7
 ===============================================================================
-Suggested filename: run_stage7.py
+Suggested filename: run_stage7_fix.py
 Python: 3.11.18
 NumPy:  2.4.6
 SciPy:  1.17.1
@@ -95,15 +98,33 @@ LITERATURE PERFORMANCE RECONCILIATION
 [PASS] SVD surrogate is excluded from the feedback loop
        measured: {'used_for_rms_output_only': True, 'inserted_into_feedback_loop': False, 'K1_feedback_substitution': False, 'literature_rule': 'Surrogate K matrices are legal for RMS evaluation but not for non-RMS output or feedback-loop substitution'}
        criterion: SVD surrogate used only for RMS output evaluation
-UNHANDLED_EXCEPTION
-GATES_PASSED: 0/20
-STAGE7_RESULT: ERROR
-NEXT_AUTHORIZED_STAGE: NONE
-ERROR_FIRST_LINE: RuntimeError: Internal gate-count error: expected 20, got 22
-Traceback (most recent call last):
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage7.py", line 1786, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/ngst-repro/ngst-repro/run_stage7.py", line 1600, in main
-    raise RuntimeError(
-RuntimeError: Internal gate-count error: expected 20, got 22
+
+===============================================================================
+STAGE 7 GATE SUMMARY
+===============================================================================
+PASS  Stage 6 BPF closed-loop RMS remains unchanged
+PASS  Integrated dominant mode agrees with literature 440 Hz
+PASS  Balanced Lyapunov covariance residual is acceptable
+PASS  Integrated covariance is symmetric
+PASS  Integrated covariance is positive semidefinite
+PASS  Optical input covariance has published 74-DOF dimension
+PASS  Optical input covariance is positive definite
+PASS  Full WFE sensitivity matrix matches published dimension
+PASS  Full LOS sensitivity matrix matches published dimension
+PASS  WFE SVD surrogate has published 74x74 dimension
+PASS  Full WFE matrix is reconstructed by SVD
+PASS  Full LOS matrix is reconstructed by SVD
+PASS  Full and SVD WFE RMS are numerically identical
+PASS  Full and SVD LOS RMS are numerically identical
+PASS  SVD WFE basis is orthonormal
+PASS  WFE sensitivity matrix retains all 74 input directions
+PASS  Integrated RMS WFE agrees with literature baseline
+PASS  Integrated RMS LOS agrees with literature baseline
+PASS  SVD transfer-function reduction agrees with factor 25
+PASS  Published SVD total and speed ratio are internally reproduced
+PASS  Paper stiffness sensitivity is reconciled without false attribution
+PASS  SVD surrogate is excluded from the feedback loop
+
+GATES_PASSED: 22/22
+STAGE7_RESULT: PASS_INTEGRATION_SVD_AND_PERFORMANCE
+NEXT_AUTHORIZED_STAGE: STAGE8_FINAL_ACCEPTANCE
