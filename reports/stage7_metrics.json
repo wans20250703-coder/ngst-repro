@@ -1,7 +1,7 @@
 {
   "stage": "7",
   "stage_name": "Literature reconciliation, full integration, SVD and performance evaluation",
-  "suggested_filename": "run_stage7_fix.py",
+  "suggested_filename": "run_stage7.py",
   "implementation": "INDEPENDENT_PYTHON",
   "reference_code_usage": "NUMERICAL_PARAMETERS_AND_LITERATURE_TARGETS_ONLY",
   "physical_model_failure": false,
@@ -101,7 +101,7 @@
     "v3_orthogonality_relative": 1.5467499916525833e-15,
     "rank_k3": 74,
     "retained_energy_fraction": 1.0000000000000004,
-    "svd_build_elapsed_s_environment_dependent": 0.0066784440000020595
+    "svd_build_elapsed_s_environment_dependent": 0.006611206000002312
   },
   "literature_performance": {
     "wfe_nm": 250.0,
