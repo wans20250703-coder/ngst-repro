@@ -2,7 +2,7 @@
   "stage": "6",
   "stage_variant": "FIXED_R1",
   "stage_name": "Frequency curves, disturbance shaping and RMS convergence",
-  "suggested_filename": "run_stage6_fix2.py",
+  "suggested_filename": "run_stage6_fix3.py",
   "implementation": "INDEPENDENT_PYTHON",
   "reference_code_usage": "NUMERICAL_PARAMETERS_AND_LITERATURE_TARGETS_ONLY",
   "physical_model_failure": false,
@@ -37,8 +37,8 @@
     "The two flexible peak searches are separated by the geometric midpoint of their natural frequencies.",
     "Paper ns_k=-0.80913 is retained as a literature target, but is not assigned to the open-white-noise case without an equation-level source. Reconciliation is Stage 7."
   ],
-  "status": "FAIL",
-  "next_authorized_stage": "NONE",
+  "status": "PASS_CURVES_AND_RMS",
+  "next_authorized_stage": "STAGE7_LITERATURE_RECONCILIATION",
   "stage5_regression": {
     "reference_rms": 40.89580690745022,
     "computed_rms": 40.895806907450435,
@@ -189,18 +189,65 @@
       "criterion": "relative error <= 0.050"
     },
     {
-      "name": "Open-loop OPD peak 1 matches flexible mode",
-      "passed": false,
+      "name": "Symmetric flexible mode is analytically absent from disturbance-to-OPD",
+      "passed": true,
       "measured": {
-        "mode": 1,
-        "target_hz": 29.987088968850372,
-        "search_low_hz": 22.212658495444717,
-        "search_high_hz": 33.18616918627167,
-        "peak_hz": 33.18482022942566,
-        "peak_magnitude": 255.44282271112795,
-        "relative_error": 0.10663693511220744
+        "paper_interpretation": "Only mode 3 contributes to the disturbance-to-OPD performance channel; the rigid-body and symmetric flexible modes do not affect performance.",
+        "analytic_modal_participation": {
+          "modal_frequencies_hz": [
+            1.0,
+            29.987088968850372,
+            36.726533422562795
+          ],
+          "output_couplings": [
+            -2.1083423007439706e-08,
+            1.0554862583944669e-07,
+            122474487.1391589
+          ],
+          "input_couplings": [
+            0.028867513459481287,
+            2.7730039648273268e-17,
+            0.02041241452319315
+          ],
+          "modal_residues": [
+            -6.086259974392032e-10,
+            2.9268675793486168e-24,
+            2499999.9999999995
+          ],
+          "symmetric_mode_index_zero_based": 1,
+          "symmetric_mode_frequency_hz": 29.987088968850372,
+          "symmetric_output_coupling_relative": 8.618009211952805e-16,
+          "symmetric_input_coupling_relative": 1.3584889537083244e-15,
+          "symmetric_residue_relative": 1.1707470317394469e-30,
+          "antisymmetric_mode_frequency_hz": 36.726533422562795,
+          "antisymmetric_residue_relative": 1.0,
+          "relative_tolerance": 1e-12
+        },
+        "original_peak_search": {
+          "mode": 1,
+          "target_hz": 29.987088968850372,
+          "search_low_hz": 22.212658495444717,
+          "search_high_hz": 33.18616918627167,
+          "peak_hz": 33.18482022942566,
+          "peak_magnitude": 255.44282271112795,
+          "relative_error": 0.10663693511220744
+        },
+        "search_boundary_diagnostic": {
+          "available": true,
+          "peak_hz": 33.18482022942566,
+          "search_low_hz": 22.212658495444717,
+          "search_high_hz": 33.18616918627167,
+          "window_width_hz": 10.973510690826952,
+          "upper_gap_hz": 0.0013489568460087753,
+          "upper_gap_relative_to_window": 0.0001229284669250292,
+          "upper_edge_relative_band": 0.001,
+          "maximum_at_upper_boundary": true,
+          "interpretation": "The maximum lies at the upper search boundary, so the window contains no resolved local resonance at the symmetric-mode frequency."
+        },
+        "analytic_decoupling_pass": true,
+        "boundary_behavior_pass": true
       },
-      "criterion": "peak-frequency relative error <= 1.000e-02"
+      "criterion": "symmetric output, input and transfer-residue couplings <= 1.000e-12; antisymmetric residue remains nonzero; the original search maximum lies at the upper boundary, confirming no local 29.99 Hz OPD peak"
     },
     {
       "name": "Open-loop OPD peak 2 matches flexible mode",
@@ -379,9 +426,7 @@
       "criterion": "file exists and size >= 5000 bytes"
     }
   ],
-  "passed_gate_count": 17,
+  "passed_gate_count": 18,
   "total_gate_count": 18,
-  "failed_gates": [
-    "Open-loop OPD peak 1 matches flexible mode"
-  ]
+  "failed_gates": []
 }

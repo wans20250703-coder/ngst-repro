@@ -1,9 +1,9 @@
 
 ===============================================================================
-NGST REPRODUCTION: STAGE 6 FIX 2
+NGST REPRODUCTION: STAGE 6 FIX 3
 ===============================================================================
-Suggested filename: run_stage6_fix2.py
-Correction: restore zero direct-feedthrough matrix D
+Suggested filename: run_stage6_fix3.py
+Correction: replace the nonexistent symmetric-mode peak requirement with an analytic zero-participation gate
 ABCD_PREFLIGHT: PASS
   ozw: A=[6, 6] B=[6, 1] C=[1, 6] D=[1, 1] ||D||=0.0e+00
   czw: A=[7, 7] B=[7, 1] C=[1, 7] D=[1, 1] ||D||=0.0e+00
@@ -12,10 +12,17 @@ ABCD_PREFLIGHT: PASS
   open_plant_sensitivity_case: A=[6, 6] B=[6, 1] C=[1, 6] D=[1, 1] ||D||=0.0e+00
   isolated_bpf: A=[2, 2] B=[2, 1] C=[1, 2] D=[1, 1] ||D||=0.0e+00
 
+SYMMETRIC_MODE_PREFLIGHT
+  frequency_hz: 29.987088968850
+  output_coupling_relative: 8.618009211952805e-16
+  input_coupling_relative: 1.358488953708324e-15
+  residue_relative: 1.170747031739447e-30
+  antisymmetric_residue_relative: 1.000000000000000e+00
+
 ===============================================================================
 NGST REPRODUCTION: STAGE 6 FIXED
 ===============================================================================
-Suggested filename: run_stage6_fix2.py
+Suggested filename: run_stage6_fix3.py
 Python:     3.11.18
 NumPy:      2.4.6
 SciPy:      1.17.1
@@ -33,9 +40,9 @@ FREQUENCY SWEEP
 ===============================================================================
 Grid: 240001 logarithmic points from 0.001 Hz to 5000 Hz
 Sweep complete.
-[FAIL] Open-loop OPD peak 1 matches flexible mode
-       measured: {'mode': 1, 'target_hz': 29.987088968850372, 'search_low_hz': 22.212658495444717, 'search_high_hz': 33.18616918627167, 'peak_hz': 33.18482022942566, 'peak_magnitude': 255.44282271112795, 'relative_error': 0.10663693511220744}
-       criterion: peak-frequency relative error <= 1.000e-02
+[PASS] Symmetric flexible mode is analytically absent from disturbance-to-OPD
+       measured: {'paper_interpretation': 'Only mode 3 contributes to the disturbance-to-OPD performance channel; the rigid-body and symmetric flexible modes do not affect performance.', 'analytic_modal_participation': {'modal_frequencies_hz': [1.0, 29.987088968850372, 36.726533422562795], 'output_couplings': [-2.1083423007439706e-08, 1.0554862583944669e-07, 122474487.1391589], 'input_couplings': [0.028867513459481287, 2.7730039648273268e-17, 0.02041241452319315], 'modal_residues': [-6.086259974392032e-10, 2.9268675793486168e-24, 2499999.9999999995], 'symmetric_mode_index_zero_based': 1, 'symmetric_mode_frequency_hz': 29.987088968850372, 'symmetric_output_coupling_relative': 8.618009211952805e-16, 'symmetric_input_coupling_relative': 1.3584889537083244e-15, 'symmetric_residue_relative': 1.1707470317394469e-30, 'antisymmetric_mode_frequency_hz': 36.726533422562795, 'antisymmetric_residue_relative': 1.0, 'relative_tolerance': 1e-12}, 'original_peak_search': {'mode': 1, 'target_hz': 29.987088968850372, 'search_low_hz': 22.212658495444717, 'search_high_hz': 33.18616918627167, 'peak_hz': 33.18482022942566, 'peak_magnitude': 255.44282271112795, 'relative_error': 0.10663693511220744}, 'search_boundary_diagnostic': {'available': True, 'peak_hz': 33.18482022942566, 'search_low_hz': 22.212658495444717, 'search_high_hz': 33.18616918627167, 'window_width_hz': 10.973510690826952, 'upper_gap_hz': 0.0013489568460087753, 'upper_gap_relative_to_window': 0.0001229284669250292, 'upper_edge_relative_band': 0.001, 'maximum_at_upper_boundary': True, 'interpretation': 'The maximum lies at the upper search boundary, so the window contains no resolved local resonance at the symmetric-mode frequency.'}, 'analytic_decoupling_pass': True, 'boundary_behavior_pass': True}
+       criterion: symmetric output, input and transfer-residue couplings <= 1.000e-12; antisymmetric residue remains nonzero; the original search maximum lies at the upper boundary, confirming no local 29.99 Hz OPD peak
 [PASS] Open-loop OPD peak 2 matches flexible mode
        measured: {'mode': 2, 'target_hz': 36.726533422562795, 'search_low_hz': 33.18616918627167, 'search_high_hz': 49.58082012045978, 'peak_hz': 36.72461780027327, 'peak_magnitude': 4694.8251134741695, 'relative_error': 5.215908257615462e-05}
        criterion: peak-frequency relative error <= 1.000e-02
@@ -117,7 +124,7 @@ STAGE 6 FIXED GATE SUMMARY
 ===============================================================================
 PASS  Stage 5 BPF closed-loop RMS reproduced
 PASS  Closed-loop dominant mode agrees with literature 440 Hz
-FAIL  Open-loop OPD peak 1 matches flexible mode
+PASS  Symmetric flexible mode is analytically absent from disturbance-to-OPD
 PASS  Open-loop OPD peak 2 matches flexible mode
 PASS  Closed loop attenuates dominant flexible resonance
 PASS  BPF peak lies inside rise-rolloff band
@@ -134,10 +141,10 @@ PASS  Figure written: fig6_2_opd_frequency_response.png
 PASS  Figure written: fig6_3_cumulative_rms.png
 PASS  Figure written: fig6_4_sensitivity_bar.png
 
-GATES_PASSED: 17/18
+GATES_PASSED: 18/18
 METRICS_FILE: reports/stage6_metrics.json
 FIGURE_DIR: reports/figures
-FAILED_GATES: Open-loop OPD peak 1 matches flexible mode
-STAGE6_RESULT: FAIL
+STAGE6_RESULT: PASS_CURVES_AND_RMS
 PHYSICAL_MODEL_FAILURE: NO
-NEXT_AUTHORIZED_STAGE: NONE
+PAPER_NS_K_STATUS: TARGET_PRESERVED_FOR_STAGE7_CASE_RECONCILIATION
+NEXT_AUTHORIZED_STAGE: STAGE7_LITERATURE_RECONCILIATION
